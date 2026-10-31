@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Eye, Loader2, Plus, Save, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import type { Post } from "@/types";
+import { useCategories, usePostMutations } from "@/hooks/useData";
+import { RichTextEditor } from "./RichTextEditor";
+import { CategoryFormDialog } from "@/components/categories/CategoryFormDialog";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CategoryBadge } from "@/components/common";
+import { countWords, readingTime, stripHtml } from "@/utils/text";
+
+const NEW_CAT = "__new__";
+
+export function PostEditor({ post, initial }: { post?: Post; initial?: { title: string; content: string; categoryId: string | null } }) {
+  const navigate = useNavigate();
+  const cats = useCategories();
+  const m = usePostMutations();
+  const [title, setTitle] = useState(post?.title ?? initial?.title ?? "");
+  const [content, setContent] = useState(post?.content ?? initial?.content ?? "");
+  const [categoryId, setCategoryId] = useState<string>(post?.categoryId ?? initial?.categoryId ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [catOpen, setCatOpen] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+
+  const words = countWords(content);
+  const chars = stripHtml(content).length;
+  const busy = m.create.isPending || m.update.isPending || analyzing;
+
+  function validate(full: boolean) {
+    const e: Record<string, string> = {};
+    if (!title.trim()) e.title = "Please give your entry a title.";
+    if (full && !categoryId) e.category = "Please choose a category.";
+    if (full && words < 5) e.content = "Write at least a few sentences before submitting.";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function persist(): Promise<Post> {
+    const input = { title: title.trim(), content, categoryId: categoryId || null };
+    return post ? m.update.mutateAsync({ id: post.id, patch: input }) : m.create.mutateAsync(input);
+  }
+
+  async function saveDraft() {
+    if (!validate(false)) return;
+    try {
+      const saved = await persist();
+      toast.success("Draft saved");
+      if (!post) navigate({ to: "/edit/$id", params: { id: saved.id }, replace: true });
+    } catch (e) { toast.error((e as Error).message); }
+  }
+
+  async function submit() {
+    if (!validate(true)) return toast.error("Please fix the highlighted fields.");
+    setAnalyzing(true);
+    try {
+      const saved = await persist();
+      await m.analyze.mutateAsync(saved.id);
+      toast.success("Your writing analysis is ready!");
+      navigate({ to: "/feedback/$id", params: { id: saved.id } });
+    } catch (e) {
+      toast.error((e as Error).message);
+      setAnalyzing(false);
+    }
+  }
+
+  const category = cats.data?.find((c) => c.id === categoryId);
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      {post?.status === "analyzed" && post.feedbackOutdated && (
+        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-soft/50 p-4 text-sm text-navy">
+          You've edited this entry since it was analyzed. Submit it again to get fresh feedback.
+        </div>
+      )}
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="Give your thoughts a title..."
+        className="w-full bg-transparent font-serif text-3xl font-bold text-navy outline-none placeholder:text-subtle sm:text-4xl"
+      />
+      {errors.title && <p className="mt-1 text-xs text-destructive">{errors.title}</p>}
+
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="w-64">
+          <Select value={categoryId} onValueChange={(v) => (v === NEW_CAT ? setCatOpen(true) : setCategoryId(v))}>
+            <SelectTrigger className="bg-card"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+            <SelectContent>
+              {cats.data?.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />{c.name}
+                </SelectItem>
+              ))}
+              {!!cats.data?.length && <SelectSeparator />}
+              <SelectItem value={NEW_CAT}><span className="flex items-center gap-1.5 font-medium text-navy"><Plus className="h-3.5 w-3.5" /> New category</span></SelectItem>
+            </SelectContent>
+          </Select>
+          {errors.category && <p className="mt-1 text-xs text-destructive">{errors.category}</p>}
+        </div>
+        <div className="flex gap-4 text-sm text-muted-foreground">
+          <span><b className="text-navy">{words}</b> words</span>
+          <span><b className="text-navy">{chars}</b> characters</span>
+          <span>{readingTime(words)}</span>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <RichTextEditor value={content} onChange={setContent} />
+        {errors.content && <p className="mt-2 text-xs text-destructive">{errors.content}</p>}
+      </div>
+
+      <div className="sticky bottom-4 z-10 mt-6 flex flex-wrap justify-end gap-2 rounded-2xl border bg-card/95 p-3 shadow-lift backdrop-blur">
+        <Button variant="ghost" onClick={() => setPreview(true)} disabled={busy}><Eye /> Preview</Button>
+        <Button variant="outline" onClick={saveDraft} disabled={busy}>{m.create.isPending || m.update.isPending ? <Loader2 className="animate-spin" /> : <Save />} Save as Draft</Button>
+        <Button variant="gold" onClick={submit} disabled={busy}><Sparkles /> Submit for Review</Button>
+      </div>
+
+      <CategoryFormDialog open={catOpen} onOpenChange={setCatOpen} onSaved={(c) => setCategoryId(c.id)} />
+
+      <Dialog open={preview} onOpenChange={setPreview}>
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
+          <DialogTitle className="sr-only">Preview</DialogTitle>
+          <div className="px-2 py-4 sm:px-6">
+            <CategoryBadge category={category} />
+            <h1 className="mt-4 font-serif text-4xl font-bold">{title || "Untitled entry"}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{readingTime(words)} · {words} words</p>
+            <div className="prose-ink mt-8" dangerouslySetInnerHTML={{ __html: content || "<p><em>Nothing written yet.</em></p>" }} />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {analyzing && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy/90 backdrop-blur-sm">
+          <div className="relative">
+            <span className="absolute inset-0 animate-ping rounded-full bg-gold/30" />
+            <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gold text-gold-foreground"><Sparkles className="h-7 w-7" /></span>
+          </div>
+          <p className="mt-6 font-serif text-2xl text-navy-foreground">Analyzing your writing...</p>
+          <p className="mt-2 text-sm text-sidebar-foreground">Finding better words, smoother sentences and fresh ideas.</p>
+        </div>
+      )}
+    </div>
+  );
+}
