@@ -18,6 +18,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedNewRouteImport } from './routes/_authenticated.new'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated.settings'
 import { Route as AuthenticatedEditIdRouteImport } from './routes/_authenticated.edit.$id'
+import { Route as AuthenticatedFeedbackIdRouteImport } from './routes/_authenticated.feedback.$id'
 import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated.posts.index'
 import { Route as AuthenticatedPostsIdRouteImport } from './routes/_authenticated.posts.$id'
 
@@ -65,6 +66,11 @@ const AuthenticatedEditIdRoute = AuthenticatedEditIdRouteImport.update({
   path: '/edit/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedFeedbackIdRoute = AuthenticatedFeedbackIdRouteImport.update({
+  id: '/feedback/$id',
+  path: '/feedback/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedPostsIndexRoute = AuthenticatedPostsIndexRouteImport.update({
   id: '/posts/',
   path: '/posts/',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/new': typeof AuthenticatedNewRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/edit/$id': typeof AuthenticatedEditIdRoute
+  '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/posts/$id': typeof AuthenticatedPostsIdRoute
   '/posts/': typeof AuthenticatedPostsIndexRoute
 }
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/new': typeof AuthenticatedNewRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/edit/$id': typeof AuthenticatedEditIdRoute
+  '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/posts/$id': typeof AuthenticatedPostsIdRoute
   '/posts': typeof AuthenticatedPostsIndexRoute
 }
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/_authenticated/new': typeof AuthenticatedNewRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/edit/$id': typeof AuthenticatedEditIdRoute
+  '/_authenticated/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/_authenticated/posts/$id': typeof AuthenticatedPostsIdRoute
   '/_authenticated/posts/': typeof AuthenticatedPostsIndexRoute
 }
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/settings'
     | '/edit/$id'
+    | '/feedback/$id'
     | '/posts/$id'
     | '/posts/'
   fileRoutesByTo: FileRoutesByTo
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/settings'
     | '/edit/$id'
+    | '/feedback/$id'
     | '/posts/$id'
     | '/posts'
   id:
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/_authenticated/new'
     | '/_authenticated/settings'
     | '/_authenticated/edit/$id'
+    | '/_authenticated/feedback/$id'
     | '/_authenticated/posts/$id'
     | '/_authenticated/posts/'
   fileRoutesById: FileRoutesById
@@ -226,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEditIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/feedback/$id': {
+      id: '/_authenticated/feedback/$id'
+      path: '/feedback/$id'
+      fullPath: '/feedback/$id'
+      preLoaderRoute: typeof AuthenticatedFeedbackIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/posts/': {
       id: '/_authenticated/posts/'
       path: '/posts'
@@ -249,6 +268,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedNewRoute: typeof AuthenticatedNewRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedEditIdRoute: typeof AuthenticatedEditIdRoute
+  AuthenticatedFeedbackIdRoute: typeof AuthenticatedFeedbackIdRoute
   AuthenticatedPostsIdRoute: typeof AuthenticatedPostsIdRoute
   AuthenticatedPostsIndexRoute: typeof AuthenticatedPostsIndexRoute
 }
@@ -259,6 +279,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedNewRoute: AuthenticatedNewRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedEditIdRoute: AuthenticatedEditIdRoute,
+  AuthenticatedFeedbackIdRoute: AuthenticatedFeedbackIdRoute,
   AuthenticatedPostsIdRoute: AuthenticatedPostsIdRoute,
   AuthenticatedPostsIndexRoute: AuthenticatedPostsIndexRoute,
 }
