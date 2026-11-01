@@ -14,7 +14,7 @@ import { countWords, readingTime, stripHtml } from "@/utils/text";
 
 const NEW_CAT = "__new__";
 
-export function PostEditor({ post, initial }: { post?: Post; initial?: { title: string; content: string; categoryId: string | null } }) {
+export function PostEditor({ post, initial }: { post?: Post | undefined; initial?: { title: string; content: string; categoryId: string | null } | undefined }) {
   const navigate = useNavigate();
   const cats = useCategories();
   const m = usePostMutations();
@@ -32,9 +32,9 @@ export function PostEditor({ post, initial }: { post?: Post; initial?: { title: 
 
   function validate(full: boolean) {
     const e: Record<string, string> = {};
-    if (!title.trim()) e.title = "Please give your entry a title.";
-    if (full && !categoryId) e.category = "Please choose a category.";
-    if (full && words < 5) e.content = "Write at least a few sentences before submitting.";
+    if (!title.trim()) e["title"] = "Please give your entry a title.";
+    if (full && !categoryId) e["category"] = "Please choose a category.";
+    if (full && words < 5) e["content"] = "Write at least a few sentences before submitting.";
     setErrors(e);
     return Object.keys(e).length === 0;
   }
