@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { z } from "zod";
-import { Eye, FileText, MoreHorizontal, Pencil, PenLine, Search, Sparkles, Trash2, X } from "lucide-react";
+import { Download, Eye, FileDown, FileText, MoreHorizontal, Pencil, PenLine, Search, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Post, SortOption } from "@/types";
 import { useCategories, usePostMutations, usePosts } from "@/hooks/useData";
@@ -13,6 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { countWords, excerpt, formatDate } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
+import { ExportDialog } from "@/components/export/ExportDialog";
+import { exportService } from "@/services/exportService";
+import { deliverFile } from "@/utils/download";
 
 export const Route = createFileRoute("/_authenticated/posts/")({
   validateSearch: z.object({ category: z.string().optional() }),
@@ -36,6 +39,7 @@ function PostsPage() {
   const [sort, setSort] = useState<SortOption>("newest");
   const [limit, setLimit] = useState(PAGE);
   const [deleting, setDeleting] = useState<Post | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const list = useMemo(() => filterPosts(posts.data ?? [], { search: q, categoryId: category, from, to, sort }), [posts.data, q, category, from, to, sort]);
   const catMap = new Map((cats.data ?? []).map((c) => [c.id, c]));
@@ -51,12 +55,25 @@ function PostsPage() {
   }
   function clear() { setQ(""); setCategory("all"); setFrom(""); setTo(""); setSort("newest"); }
 
+  async function downloadEntry(p: Post) {
+    try {
+      const { blob, filename } = await exportService.exportPost(p, { category: p.categoryId ? catMap.get(p.categoryId) ?? null : null });
+      await deliverFile(blob, filename);
+      toast.success("Markdown file downloaded");
+    } catch {
+      toast.error("Export failed. Please try again.");
+    }
+  }
+
   if (posts.isLoading || cats.isLoading) return <Spinner label="Loading your writing…" />;
 
   return (
     <div>
       <PageHeader title="My Writing" subtitle="All your thoughts, ideas, and stories in one place."
-        actions={<Button variant="gold" asChild><Link to="/new"><PenLine /> Write New Entry</Link></Button>} />
+        actions={<>
+          <Button variant="outline" onClick={() => setExporting(true)} disabled={!posts.data?.length}><Download /> Export</Button>
+          <Button variant="gold" asChild><Link to="/new"><PenLine /> Write New Entry</Link></Button>
+        </>} />
 
       <div className="surface mb-6 space-y-3 p-4">
         <div className="flex flex-col gap-3 md:flex-row">
@@ -116,6 +133,7 @@ function PostsPage() {
                     {p.status === "analyzed" && (
                       <DropdownMenuItem onClick={() => navigate({ to: "/feedback/$id", params: { id: p.id } })}><Sparkles /> View Writing Feedback</DropdownMenuItem>
                     )}
+                    <DropdownMenuItem onClick={() => void downloadEntry(p)}><FileDown /> Download Markdown</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive" onClick={() => setDeleting(p)}><Trash2 /> Delete</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -141,6 +159,8 @@ function PostsPage() {
       <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} title="Delete this entry?"
         description={`"${deleting?.title}" and its feedback will be permanently removed.`}
         onConfirm={async () => { if (deleting) { await remove.mutateAsync(deleting.id); toast.success("Entry deleted"); setDeleting(null); } }} />
+
+      <ExportDialog open={exporting} onOpenChange={setExporting} posts={posts.data ?? []} visible={list} />
     </div>
   );
 }
