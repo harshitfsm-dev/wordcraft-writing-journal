@@ -54,7 +54,7 @@ export function PostEditor({ post, initial }: { post?: Post; initial?: { title: 
   }
 
   async function submit() {
-    if (!validate(true)) return toast.error("Please fix the highlighted fields.");
+    if (!validate(true)) { toast.error("Please fix the highlighted fields."); return; }
     setAnalyzing(true);
     try {
       const saved = await persist();
@@ -82,7 +82,7 @@ export function PostEditor({ post, initial }: { post?: Post; initial?: { title: 
         placeholder="Give your thoughts a title..."
         className="w-full bg-transparent font-serif text-3xl font-bold text-navy outline-none placeholder:text-subtle sm:text-4xl"
       />
-      {errors.title && <p className="mt-1 text-xs text-destructive">{errors.title}</p>}
+      {errors["title"] && <p className="mt-1 text-xs text-destructive">{errors["title"]}</p>}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <div className="w-64">
@@ -98,7 +98,7 @@ export function PostEditor({ post, initial }: { post?: Post; initial?: { title: 
               <SelectItem value={NEW_CAT}><span className="flex items-center gap-1.5 font-medium text-navy"><Plus className="h-3.5 w-3.5" /> New category</span></SelectItem>
             </SelectContent>
           </Select>
-          {errors.category && <p className="mt-1 text-xs text-destructive">{errors.category}</p>}
+          {errors["category"] && <p className="mt-1 text-xs text-destructive">{errors["category"]}</p>}
         </div>
         <div className="flex gap-4 text-sm text-muted-foreground">
           <span><b className="text-navy">{words}</b> words</span>
@@ -109,7 +109,7 @@ export function PostEditor({ post, initial }: { post?: Post; initial?: { title: 
 
       <div className="mt-6">
         <RichTextEditor value={content} onChange={setContent} />
-        {errors.content && <p className="mt-2 text-xs text-destructive">{errors.content}</p>}
+        {errors["content"] && <p className="mt-2 text-xs text-destructive">{errors["content"]}</p>}
       </div>
 
       <div className="sticky bottom-4 z-10 mt-6 flex flex-wrap justify-end gap-2 rounded-2xl border bg-card/95 p-3 shadow-lift backdrop-blur">

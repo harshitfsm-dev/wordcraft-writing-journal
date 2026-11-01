@@ -35,7 +35,7 @@ function Settings() {
   );
 }
 
-function Row({ label, value }: { label: string; value?: string }) {
+function Row({ label, value }: { label: string; value?: string | undefined }) {
   return (
     <div className="flex items-center justify-between p-5 text-sm">
       <span className="text-muted-foreground">{label}</span>

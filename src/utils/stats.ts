@@ -26,7 +26,7 @@ export function wordsPerDay(posts: Post[], days: number, now = new Date()) {
   const idx = new Map(out.map((o, i) => [o.day, i]));
   for (const p of posts) {
     const i = idx.get(dayKey(new Date(p.createdAt)));
-    if (i !== undefined) out[i].words += countWords(p.content);
+    if (i !== undefined) out[i]!.words += countWords(p.content);
   }
   return out;
 }

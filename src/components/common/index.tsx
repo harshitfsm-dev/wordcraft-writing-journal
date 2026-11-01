@@ -50,7 +50,7 @@ export function EmptyState({ icon, title, text, action }: { icon: ReactNode; tit
   );
 }
 
-export function CategoryBadge({ category }: { category?: Category | null }) {
+export function CategoryBadge({ category }: { category?: Category | null | undefined }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium text-navy">
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category?.color ?? "var(--subtle)" }} />

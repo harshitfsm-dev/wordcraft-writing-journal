@@ -74,7 +74,8 @@ function applyUpgrades(text: string): { out: string; used: Upgrade[] } {
 
 function matchCase(src: string, to: string) {
   if (!to) return to;
-  return src[0] === src[0].toUpperCase() && src[0] !== src[0].toLowerCase() ? to[0].toUpperCase() + to.slice(1) : to;
+  const c = src[0] ?? "";
+  return c && c === c.toUpperCase() && c !== c.toLowerCase() ? to[0].toUpperCase() + to.slice(1) : to;
 }
 
 function highlightHtml(html: string): string {

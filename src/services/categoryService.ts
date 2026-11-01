@@ -22,10 +22,12 @@ export const categoryService = {
     await delay(300);
     const all = db.categories();
     const i = all.findIndex((c) => c.id === id);
-    if (i < 0) throw new Error("Category not found");
-    all[i] = { ...all[i], ...input, name: input.name.trim() };
+    const prev = all[i];
+    if (!prev) throw new Error("Category not found");
+    const next: Category = { ...prev, ...input, name: input.name.trim() };
+    all[i] = next;
     db.setCategories(all);
-    return all[i];
+    return next;
   },
   async deleteCategory(id: string, mode: DeleteMode): Promise<void> {
     await delay(300);

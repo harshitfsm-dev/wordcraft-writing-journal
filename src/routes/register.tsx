@@ -76,7 +76,7 @@ function RegisterPage() {
         {field("email", "Email", "email", "you@example.com")}
         {field("password", "Password", "password", "At least 6 characters")}
         {field("confirm", "Confirm password", "password", "Repeat your password")}
-        {errors.form && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{errors.form}</p>}
+        {errors["form"] && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{errors["form"]}</p>}
         <Button type="submit" variant="gold" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />} Create account
         </Button>
