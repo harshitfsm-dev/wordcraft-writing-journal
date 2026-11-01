@@ -66,7 +66,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Btn label="Underline" active={editor.isActive("underline")} on={() => c().toggleUnderline().run()}><Underline className={i} /></Btn>
       <Btn label="Inline code" active={editor.isActive("code")} on={() => c().toggleCode().run()}><Code className={i} /></Btn>
       <Btn label="Link" active={editor.isActive("link")} on={() => {
-        if (editor.isActive("link")) return c().unsetLink().run();
+        if (editor.isActive("link")) { c().unsetLink().run(); return; }
         const url = window.prompt("Link URL", "https://");
         if (url) c().extendMarkRange("link").setLink({ href: url }).run();
       }}><Link2 className={i} /></Btn>

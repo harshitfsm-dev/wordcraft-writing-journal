@@ -48,17 +48,18 @@ export const postService = {
     await delay(300);
     const all = db.posts();
     const i = all.findIndex((p) => p.id === id);
-    if (i < 0) throw new Error("Post not found");
     const prev = all[i];
+    if (!prev) throw new Error("Post not found");
     const contentChanged = (patch.content !== undefined && patch.content !== prev.content) || (patch.title !== undefined && patch.title !== prev.title);
-    all[i] = {
+    const next: Post = {
       ...prev,
       ...patch,
       feedbackOutdated: patch.feedbackOutdated ?? (prev.status === "analyzed" && contentChanged ? true : prev.feedbackOutdated),
       updatedAt: new Date().toISOString(),
     };
+    all[i] = next;
     db.setPosts(all);
-    return all[i];
+    return next;
   },
   async deletePost(id: string): Promise<void> {
     await delay(250);

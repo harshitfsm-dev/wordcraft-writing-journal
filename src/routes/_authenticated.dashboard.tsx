@@ -28,7 +28,7 @@ function Dashboard() {
   const posts = usePosts();
   const cats = useCategories();
   const [range, setRange] = useState<7 | 30>(7);
-  const quote = QUOTES[new Date().getDate() % QUOTES.length];
+  const quote = QUOTES[new Date().getDate() % QUOTES.length] ?? QUOTES[0]!;
 
   const stats = useMemo(() => {
     const p = posts.data ?? [];

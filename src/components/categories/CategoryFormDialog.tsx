@@ -18,14 +18,14 @@ export function CategoryFormDialog({
   const { create, update } = useCategoryMutations();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [color, setColor] = useState(CATEGORY_COLORS[0]);
+  const [color, setColor] = useState<string>("#D9A62E");
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (open) {
       setName(category?.name ?? "");
       setDescription(category?.description ?? "");
-      setColor(category?.color ?? CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)]);
+      setColor(category?.color ?? CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)] ?? "#D9A62E");
       setError("");
     }
   }, [open, category]);
