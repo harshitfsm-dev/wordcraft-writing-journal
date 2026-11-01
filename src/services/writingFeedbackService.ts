@@ -18,6 +18,12 @@ export const writingFeedbackService = {
     await delay(250);
     return db.feedback().find((f) => f.postId === postId) ?? null;
   },
+  /** Feedback for many entries at once — used by bulk exports. */
+  async getFeedbackByPostIds(postIds: string[]): Promise<WritingFeedback[]> {
+    await delay(150);
+    const ids = new Set(postIds);
+    return db.feedback().filter((f) => ids.has(f.postId));
+  },
   async saveFeedback(postId: string): Promise<void> {
     await delay(250);
     db.setFeedback(db.feedback().map((f) => (f.postId === postId ? { ...f, saved: true } : f)));
