@@ -127,7 +127,8 @@ describe("exportService", () => {
     expect(res.filename).toMatch(/^inkwell-journal-\d{4}-\d{2}-\d{2}\.zip$/);
     const zip = await JSZip.loadAsync(await blobBytes(res.blob));
     const folder = `inkwell-journal-${exportStamp()}`;
-    expect(Object.keys(zip.files).sort()).toEqual([
+    const files = Object.keys(zip.files).filter((n) => !n.endsWith("/")).sort();
+    expect(files).toEqual([
       `${folder}/2026-11-01-a-very-good-morning-2.md`,
       `${folder}/2026-11-01-a-very-good-morning.md`,
     ]);
