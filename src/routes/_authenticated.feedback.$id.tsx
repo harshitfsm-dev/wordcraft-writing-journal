@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, BookmarkCheck, ChevronDown, Copy, FilePlus2, Loader2, Pencil, PenLine, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { useFeedback, usePost, usePostMutations } from "@/hooks/useData";
+import { useFeedback, usePost, usePostMutations, useSavedVocab, useVocabMutations } from "@/hooks/useData";
 import { EmptyState, Spinner } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,6 +22,9 @@ function FeedbackPage() {
   const post = usePost(id);
   const fb = useFeedback(id);
   const m = usePostMutations();
+  const saved = useSavedVocab();
+  const vm = useVocabMutations();
+  const savedSet = new Set((saved.data ?? []).map((w) => w.word.toLowerCase()));
   const [view, setView] = useState<"improved" | "original">("improved");
   const [expanded, setExpanded] = useState(true);
 
@@ -107,9 +110,15 @@ function FeedbackPage() {
 
       <section>
         <SectionTitle n={2} icon={<Icons.BookOpen className="h-5 w-5" />} title="Level up your vocabulary"
-          text="Discover words you could have used to make your writing more expressive and precise." />
+          text="Discover words you could have used to make your writing more expressive and precise. Tap the bookmark to save a word to My Vocabulary." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {f.vocabulary.map((v) => <VocabularyCard key={v.word} v={v} />)}
+          {f.vocabulary.map((v) => {
+            const isSaved = savedSet.has(v.word.toLowerCase());
+            return <VocabularyCard key={v.word} v={v} saved={isSaved} onToggleSave={async () => {
+              if (isSaved) { await vm.remove.mutateAsync(v.word); toast.success(`"${v.word}" removed from My Vocabulary`); }
+              else { await vm.save.mutateAsync({ v, postId: id }); toast.success(`"${v.word}" saved to My Vocabulary`); }
+            }} />;
+          })}
         </div>
       </section>
 
