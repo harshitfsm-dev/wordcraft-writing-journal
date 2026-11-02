@@ -33,8 +33,22 @@ beforeEach(() => {
   db.setSession({ userId: "u1" });
 });
 
-async function blobText(blob: Blob): Promise<string> {
-  return blob.text();
+function blobText(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error);
+    r.readAsText(blob);
+  });
+}
+
+function blobBytes(blob: Blob): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(new Uint8Array(r.result as ArrayBuffer));
+    r.onerror = () => reject(r.error);
+    r.readAsArrayBuffer(blob);
+  });
 }
 
 describe("htmlToMarkdown", () => {
@@ -111,7 +125,7 @@ describe("exportService", () => {
   it("zips one .md file per entry", async () => {
     const res = await exportService.exportPosts([POST, POST2], { format: "zip", includeFeedback: false });
     expect(res.filename).toMatch(/^inkwell-journal-\d{4}-\d{2}-\d{2}\.zip$/);
-    const zip = await JSZip.loadAsync(await res.blob.arrayBuffer());
+    const zip = await JSZip.loadAsync(await blobBytes(res.blob));
     const folder = `inkwell-journal-${exportStamp()}`;
     expect(Object.keys(zip.files).sort()).toEqual([
       `${folder}/2026-11-01-a-very-good-morning-2.md`,
