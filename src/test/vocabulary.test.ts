@@ -11,8 +11,8 @@ describe("saved vocabulary", () => {
     await vocabularyService.save({ ...v, word: "elated" }, "p2");
     const list = await vocabularyService.getSaved();
     expect(list).toHaveLength(1);
-    expect(list[0].examples[0]).toBe("She was elated.");
-    expect(list[0].examples.length).toBe(4);
+    expect(list[0]!.examples[0]).toBe("She was elated.");
+    expect(list[0]!.examples.length).toBe(4);
   });
   it("only shows the signed-in user's words and can remove them", async () => {
     await vocabularyService.save(v, null);
