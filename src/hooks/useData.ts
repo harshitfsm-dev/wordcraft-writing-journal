@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { categoryService, type CategoryInput, type DeleteMode } from "@/services/categoryService";
 import { postService, type PostInput } from "@/services/postService";
 import { writingFeedbackService } from "@/services/writingFeedbackService";
-import type { Post } from "@/types";
+import { vocabularyService } from "@/services/vocabularyService";
+import type { Post, VocabularySuggestion } from "@/types";
 
 export const useCategories = () => useQuery({ queryKey: ["categories"], queryFn: categoryService.getCategories });
 export const usePosts = () => useQuery({ queryKey: ["posts"], queryFn: postService.getPosts });
@@ -31,5 +32,15 @@ export function usePostMutations() {
     remove: useMutation({ mutationFn: (id: string) => postService.deletePost(id), onSuccess: inv }),
     analyze: useMutation({ mutationFn: (id: string) => writingFeedbackService.generateFeedback(id), onSuccess: inv }),
     saveFeedback: useMutation({ mutationFn: (id: string) => writingFeedbackService.saveFeedback(id), onSuccess: inv }),
+  };
+}
+
+export const useSavedVocab = () => useQuery({ queryKey: ["vocab"], queryFn: vocabularyService.getSaved });
+export function useVocabMutations() {
+  const qc = useQueryClient();
+  const inv = () => qc.invalidateQueries({ queryKey: ["vocab"] });
+  return {
+    save: useMutation({ mutationFn: ({ v, postId }: { v: VocabularySuggestion; postId: string | null }) => vocabularyService.save(v, postId), onSuccess: inv }),
+    remove: useMutation({ mutationFn: (word: string) => vocabularyService.remove(word), onSuccess: inv }),
   };
 }
