@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, BookOpen, ChevronDown, Copy, Lightbulb, Volume2, Wand2 } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronDown, Copy, Lightbulb, Volume2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import type { SentenceImprovement, VocabularySuggestion } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export function SectionTitle({ icon, n, title, text }: { icon: React.ReactNode; 
   );
 }
 
-export function VocabularyCard({ v }: { v: VocabularySuggestion }) {
+export function VocabularyCard({ v, saved, onToggleSave }: { v: VocabularySuggestion; saved?: boolean; onToggleSave?: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="surface flex flex-col p-5 transition hover:shadow-lift">
@@ -36,6 +36,10 @@ export function VocabularyCard({ v }: { v: VocabularySuggestion }) {
             if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(v.word));
             else toast.info("Pronunciation isn't supported in this browser.");
           }}><Volume2 /></Button>
+          {onToggleSave && (
+            <Button size="icon" variant="ghost" aria-label={saved ? "Remove from saved words" : "Save word"} title={saved ? "Saved — click to remove" : "Save to My Vocabulary"}
+              onClick={onToggleSave} className={cn(saved && "text-gold")}>{saved ? <BookmarkCheck /> : <Bookmark />}</Button>
+          )}
           <Button size="icon" variant="ghost" aria-label="Copy word" onClick={() => copy(v.word, `"${v.word}" copied`)}><Copy /></Button>
         </div>
       </div>

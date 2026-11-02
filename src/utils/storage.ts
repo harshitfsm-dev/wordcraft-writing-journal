@@ -1,4 +1,4 @@
-import type { Category, Post, User, WritingFeedback } from "@/types";
+import type { Category, Post, SavedWord, User, WritingFeedback } from "@/types";
 import { buildSeed } from "@/data/seed";
 
 const KEYS = {
@@ -7,6 +7,7 @@ const KEYS = {
   posts: "inkwell.posts",
   feedback: "inkwell.feedback",
   session: "inkwell.session",
+  vocab: "inkwell.vocab",
   seeded: "inkwell.seeded.v1",
 } as const;
 
@@ -42,6 +43,8 @@ export const db = {
   setPosts: (v: Post[]) => write(KEYS.posts, v),
   feedback: () => read<WritingFeedback[]>(KEYS.feedback, []),
   setFeedback: (v: WritingFeedback[]) => write(KEYS.feedback, v),
+  vocab: () => read<SavedWord[]>(KEYS.vocab, []),
+  setVocab: (v: SavedWord[]) => write(KEYS.vocab, v),
   session: () => read<{ userId: string } | null>(KEYS.session, null),
   setSession: (v: { userId: string } | null, remember = true) => {
     if (v) {

@@ -51,6 +51,18 @@ export interface WritingFeedback {
   createdAt: string;
 }
 
+export interface SavedWord {
+  id: string;
+  userId: string;
+  word: string;
+  partOfSpeech: string;
+  meaning: string;
+  originalWord: string;
+  examples: string[];
+  sourcePostId: string | null;
+  savedAt: string;
+}
+
 export type SortOption = "newest" | "oldest" | "updated" | "words";
 export interface PostFilters {
   search?: string;
