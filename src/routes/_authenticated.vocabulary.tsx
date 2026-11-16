@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { BookMarked, Copy, Search, Trash2, Volume2 } from "lucide-react";
+import { BookMarked, Copy, Search, Sparkles, Trash2, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSavedVocab, useVocabMutations } from "@/hooks/useData";
 import { EmptyState, PageHeader, Spinner } from "@/components/common";
@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
+import type { SavedWord } from "@/types";
+import { VocabularyPracticeDialog } from "@/components/vocabulary/VocabularyPracticeDialog";
 
 export const Route = createFileRoute("/_authenticated/vocabulary")({
-  head: () => pageMeta("My Vocabulary", "Words you saved from your writing feedback, with example sentences."),
+  head: () => pageMeta("My Vocabulary", "Practice your saved words with personalized AI example sentences for your writing context."),
   component: VocabularyPage,
 });
 
@@ -19,6 +21,7 @@ function VocabularyPage() {
   const q = useSavedVocab();
   const vm = useVocabMutations();
   const [search, setSearch] = useState("");
+  const [practiceWord, setPracticeWord] = useState<SavedWord | null>(null);
   const list = useMemo(() => {
     const s = search.trim().toLowerCase();
     return (q.data ?? []).filter((w) => !s || w.word.toLowerCase().includes(s) || w.meaning.toLowerCase().includes(s));
@@ -65,6 +68,7 @@ function VocabularyPage() {
                     <li key={i} className="border-l-2 border-gold pl-3 font-serif italic text-muted-foreground">“{ex}”</li>
                   ))}
                 </ul>
+                <Button variant="outline" className="mt-5" onClick={() => setPracticeWord(w)}><Sparkles />Practice with AI</Button>
                 <p className="mt-5 text-xs text-muted-foreground">
                   Saved {formatDate(w.savedAt)}
                   {w.sourcePostId && <> · <Link to="/feedback/$id" params={{ id: w.sourcePostId }} className="text-navy underline-offset-2 hover:underline">from this entry's feedback</Link></>}
@@ -74,6 +78,7 @@ function VocabularyPage() {
           </div>
         </>
       )}
+      {practiceWord && <VocabularyPracticeDialog key={practiceWord.id} word={practiceWord} onClose={() => setPracticeWord(null)} />}
     </div>
   );
 }
