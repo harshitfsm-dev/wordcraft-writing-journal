@@ -1,4 +1,4 @@
-# Vocabulary practice
-- [ ] Add AI Gateway sentence generation with validated inputs and safe errors.
-- [ ] Add a saved-word practice dialog with writing context and generated examples.
-- [ ] Test validation and verify the real generation flow.
+# Revert AI vocabulary practice
+- [x] Restore the previous saved-vocabulary UI and remove AI generation code.
+- [x] Remove AI Gateway dependencies and generated declarations.
+- [ ] Verify the restored vocabulary UI and existing tests.
