@@ -1,4 +1,3 @@
-# Revert AI vocabulary practice
-- [x] Restore the previous saved-vocabulary UI and remove AI generation code.
-- [x] Remove AI Gateway dependencies and generated declarations.
-- [x] Verify the restored vocabulary UI and existing tests.
+# UI-only mock application
+- [x] Remove the Cloud SDK dependency and isolate platform-managed Cloud files from the app.
+- [x] Verify mock sign-in, journal feedback, saved vocabulary, and exports without Cloud requests.
