@@ -4,7 +4,7 @@ import { BookMarked, Copy, Search, Trash2, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSavedVocab, useVocabMutations } from "@/hooks/useData";
 import { EmptyState, PageHeader, Spinner } from "@/components/common";
-import { copy } from "@/components/feedback/FeedbackSections";
+import { copy, pronounce } from "@/utils/browserActions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/utils/text";
@@ -49,10 +49,7 @@ function VocabularyPage() {
                     <p className="text-xs font-medium uppercase tracking-wide text-gold">{w.partOfSpeech}</p>
                   </div>
                   <div className="flex">
-                    <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => {
-                      if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(w.word));
-                      else toast.info("Pronunciation isn't supported in this browser.");
-                    }}><Volume2 /></Button>
+                    <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => pronounce(w.word)}><Volume2 /></Button>
                     <Button size="icon" variant="ghost" aria-label="Copy word" onClick={() => copy(w.word, `"${w.word}" copied`)}><Copy /></Button>
                     <Button size="icon" variant="ghost" aria-label="Remove word" onClick={async () => { await vm.remove.mutateAsync(w.word); toast.success(`"${w.word}" removed`); }}><Trash2 /></Button>
                   </div>

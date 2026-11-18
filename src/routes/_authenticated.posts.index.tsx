@@ -14,8 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { countWords, excerpt, formatDate } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
 import { ExportDialog } from "@/components/export/ExportDialog";
-import { exportService } from "@/services/exportService";
-import { deliverFile } from "@/utils/download";
+import { downloadEntryMarkdown } from "@/utils/exportActions";
 
 export const Route = createFileRoute("/_authenticated/posts/")({
   validateSearch: z.object({ category: z.string().optional() }),
@@ -54,16 +53,6 @@ function PostsPage() {
     setTo(iso(now));
   }
   function clear() { setQ(""); setCategory("all"); setFrom(""); setTo(""); setSort("newest"); }
-
-  async function downloadEntry(p: Post) {
-    try {
-      const { blob, filename } = await exportService.exportPost(p, { category: p.categoryId ? catMap.get(p.categoryId) ?? null : null });
-      await deliverFile(blob, filename);
-      toast.success("Markdown file downloaded");
-    } catch {
-      toast.error("Export failed. Please try again.");
-    }
-  }
 
   if (posts.isLoading || cats.isLoading) return <Spinner label="Loading your writing…" />;
 
@@ -133,7 +122,7 @@ function PostsPage() {
                     {p.status === "analyzed" && (
                       <DropdownMenuItem onClick={() => navigate({ to: "/feedback/$id", params: { id: p.id } })}><Sparkles /> View Writing Feedback</DropdownMenuItem>
                     )}
-                    <DropdownMenuItem onClick={() => void downloadEntry(p)}><FileDown /> Download Markdown</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => void downloadEntryMarkdown(p, catMap.get(p.categoryId ?? "") ?? null)}><FileDown /> Download Markdown</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive" onClick={() => setDeleting(p)}><Trash2 /> Delete</DropdownMenuItem>
                   </DropdownMenuContent>

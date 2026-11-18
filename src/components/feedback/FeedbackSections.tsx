@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronDown, Copy, Lightbulb, Volume2, Wand2 } from "lucide-react";
-import { toast } from "sonner";
+import { copy, pronounce } from "@/utils/browserActions";
 import type { SentenceImprovement, VocabularySuggestion } from "@/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function copy(text: string, msg = "Copied to clipboard") {
-  navigator.clipboard.writeText(text).then(() => toast.success(msg), () => toast.error("Couldn't copy"));
-}
+export { copy } from "@/utils/browserActions";
 
 export function SectionTitle({ icon, n, title, text }: { icon: React.ReactNode; n: number; title: string; text: string }) {
   return (
@@ -32,10 +30,7 @@ export function VocabularyCard({ v, saved, onToggleSave }: { v: VocabularySugges
           <p className="text-xs font-medium uppercase tracking-wide text-gold">{v.partOfSpeech}</p>
         </div>
         <div className="flex">
-          <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => {
-            if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(v.word));
-            else toast.info("Pronunciation isn't supported in this browser.");
-          }}><Volume2 /></Button>
+          <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => pronounce(v.word)}><Volume2 /></Button>
           {onToggleSave && (
             <Button size="icon" variant="ghost" aria-label={saved ? "Remove from saved words" : "Save word"} title={saved ? "Saved — click to remove" : "Save to My Vocabulary"}
               onClick={onToggleSave} className={cn(saved && "text-gold")}>{saved ? <BookmarkCheck /> : <Bookmark />}</Button>

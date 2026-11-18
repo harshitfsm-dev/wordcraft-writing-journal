@@ -6,7 +6,8 @@ import { useFeedback, usePost, usePostMutations, useSavedVocab, useVocabMutation
 import { EmptyState, Spinner } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { copy, Icons, SectionTitle, SentenceCard, VocabularyCard } from "@/components/feedback/FeedbackSections";
+import { Icons, SectionTitle, SentenceCard, VocabularyCard } from "@/components/feedback/FeedbackSections";
+import { copy } from "@/utils/browserActions";
 import { stripHtml } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";

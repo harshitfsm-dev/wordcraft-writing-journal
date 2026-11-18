@@ -7,8 +7,7 @@ import { CategoryBadge, ConfirmDialog, EmptyState, Spinner, StatusBadge } from "
 import { Button } from "@/components/ui/button";
 import { countWords, formatDate, readingTime } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
-import { exportService } from "@/services/exportService";
-import { deliverFile } from "@/utils/download";
+import { downloadEntryMarkdown } from "@/utils/exportActions";
 
 export const Route = createFileRoute("/_authenticated/posts/$id")({
   head: () => pageMeta("Entry", "Read your journal entry."),
@@ -27,19 +26,7 @@ function PostDetail() {
   const p = post.data;
   if (!p) return <EmptyState icon={<FileX />} title="Entry not found" text="It may have been deleted." action={<Button asChild><Link to="/posts">Back to My Posts</Link></Button>} />;
   const words = countWords(p.content);
-  const entry = p;
-
-  async function downloadMarkdown() {
-    try {
-      const { blob, filename } = await exportService.exportPost(entry, {
-        category: cats.data?.find((c) => c.id === entry.categoryId) ?? null,
-      });
-      await deliverFile(blob, filename);
-      toast.success("Markdown file downloaded");
-    } catch {
-      toast.error("Export failed. Please try again.");
-    }
-  }
+  const category = cats.data?.find((c) => c.id === p.categoryId) ?? null;
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -48,12 +35,12 @@ function PostDetail() {
         <div className="flex flex-wrap gap-2">
           {p.status === "analyzed" && <Button variant="gold" asChild><Link to="/feedback/$id" params={{ id }}><Sparkles /> View Feedback</Link></Button>}
           <Button variant="outline" asChild><Link to="/edit/$id" params={{ id }}><Pencil /> Edit</Link></Button>
-          <Button variant="outline" onClick={() => void downloadMarkdown()}><FileDown /> Markdown</Button>
+          <Button variant="outline" onClick={() => void downloadEntryMarkdown(p, category)}><FileDown /> Markdown</Button>
           <Button variant="outline" onClick={() => setConfirm(true)}><Trash2 className="text-destructive" /> Delete</Button>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <CategoryBadge category={cats.data?.find((c) => c.id === p.categoryId)} />
+        <CategoryBadge category={category} />
         <StatusBadge status={p.status} outdated={p.feedbackOutdated} />
       </div>
       <h1 className="mt-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">{p.title}</h1>
