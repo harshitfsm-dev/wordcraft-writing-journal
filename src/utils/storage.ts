@@ -1,5 +1,5 @@
 import type { Category, Post, SavedWord, User, WritingFeedback } from "@/types";
-import { buildSeed } from "@/data/seed";
+import { buildSeed, buildVocabSeed } from "@/data/seed";
 
 const KEYS = {
   users: "inkwell.users",
@@ -9,6 +9,7 @@ const KEYS = {
   session: "inkwell.session",
   vocab: "inkwell.vocab",
   seeded: "inkwell.seeded.v1",
+  vocabSeeded: "inkwell.seeded.vocab.v1",
 } as const;
 
 function read<T>(key: string, fallback: T): T {
@@ -25,7 +26,15 @@ function write<T>(key: string, value: T) {
 }
 
 export function ensureSeed() {
-  if (typeof window === "undefined" || localStorage.getItem(KEYS.seeded)) return;
+  if (typeof window === "undefined") return;
+  // Older browsers seeded before vocabulary existed get sample words once.
+  if (!localStorage.getItem(KEYS.vocabSeeded)) {
+    const existing = read<SavedWord[]>(KEYS.vocab, []);
+    const words = new Set(existing.map((v) => `${v.userId}:${v.word.toLowerCase()}`));
+    write(KEYS.vocab, [...existing, ...buildVocabSeed().filter((v) => !words.has(`${v.userId}:${v.word.toLowerCase()}`))]);
+    localStorage.setItem(KEYS.vocabSeeded, "1");
+  }
+  if (localStorage.getItem(KEYS.seeded)) return;
   const s = buildSeed();
   write(KEYS.users, s.users);
   write(KEYS.categories, s.categories);

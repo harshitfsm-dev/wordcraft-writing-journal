@@ -1,4 +1,5 @@
-import type { Category, Post, User, WritingFeedback } from "@/types";
+import type { Category, Post, SavedWord, User, WritingFeedback } from "@/types";
+import { buildExamples } from "@/utils/vocabExamples";
 import { generateMockFeedback } from "./mockFeedback";
 
 export const DEMO_EMAIL = "maya@inkwell.app";
@@ -40,5 +41,20 @@ export function buildSeed() {
   const feedback: WritingFeedback[] = posts
     .filter((x) => x.status === "analyzed")
     .map((x) => ({ ...generateMockFeedback(x.id, x.title, x.content), saved: true, createdAt: x.updatedAt }));
-  return { users, categories, posts, feedback };
+  return { users, categories, posts, feedback, vocab: buildVocabSeed() };
+}
+
+export function buildVocabSeed(): SavedWord[] {
+  const userId = "u_demo";
+  const w = (id: string, word: string, partOfSpeech: string, meaning: string, originalWord: string, example: string, sourcePostId: string | null, d: number): SavedWord => ({
+    id, userId, word, partOfSpeech, meaning, originalWord, examples: buildExamples(word, partOfSpeech, example), sourcePostId, savedAt: daysAgo(d),
+  });
+  return [
+    w("v1", "Serene", "Adjective", "Calm, peaceful and untroubled.", "very calm", "The water was serene in the early light.", "p1", 0),
+    w("v2", "Captivating", "Adjective", "Holding attention by being extremely interesting.", "interesting", "The old tiles were captivating.", "p6", 2),
+    w("v3", "Exhausted", "Adjective", "Extremely tired.", "very tired", "By noon I felt exhausted.", "p4", 4),
+    w("v4", "Resilient", "Adjective", "Able to recover quickly from difficulty.", "strong", "She is a resilient person.", "p4", 5),
+    w("v5", "Pivotal", "Adjective", "Of crucial importance.", "very important", "Journaling became a pivotal part of my day.", "p8", 9),
+    w("v6", "Meander", "Verb", "To wander slowly without a fixed direction.", "walk around", "We meandered through the streets of Alfama.", "p6", 12),
+  ];
 }
