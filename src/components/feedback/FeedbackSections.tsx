@@ -5,8 +5,6 @@ import type { SentenceImprovement, VocabularySuggestion } from "@/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export { copy } from "@/utils/browserActions";
-
 export function SectionTitle({ icon, n, title, text }: { icon: React.ReactNode; n: number; title: string; text: string }) {
   return (
     <div className="mb-5 flex items-start gap-4">

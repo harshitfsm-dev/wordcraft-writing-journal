@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCategoryMutations } from "@/hooks/useData";
 import { cn } from "@/lib/utils";
 
-export const CATEGORY_COLORS = ["#D9A62E", "#3B6EA8", "#3E9B74", "#C2554D", "#8A6BBE", "#2F8F9D", "#D97B2E", "#101B35"];
+const CATEGORY_COLORS = ["#D9A62E", "#3B6EA8", "#3E9B74", "#C2554D", "#8A6BBE", "#2F8F9D", "#D97B2E", "#101B35"];
 
 export function CategoryFormDialog({
   open, onOpenChange, category, onSaved,

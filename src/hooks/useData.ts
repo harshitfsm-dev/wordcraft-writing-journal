@@ -5,18 +5,23 @@ import { writingFeedbackService } from "@/services/writingFeedbackService";
 import { vocabularyService } from "@/services/vocabularyService";
 import type { Post, VocabularySuggestion } from "@/types";
 
-export const useCategories = () => useQuery({ queryKey: ["categories"], queryFn: categoryService.getCategories });
-export const usePosts = () => useQuery({ queryKey: ["posts"], queryFn: postService.getPosts });
-export const usePost = (id: string) => useQuery({ queryKey: ["post", id], queryFn: () => postService.getPostById(id), retry: false });
-export const useFeedback = (id: string) => useQuery({ queryKey: ["feedback", id], queryFn: () => writingFeedbackService.getFeedbackByPostId(id) });
+export const useCategories = () => useQuery({ queryKey: keys.categories, queryFn: categoryService.getCategories });
+export const usePosts = () => useQuery({ queryKey: keys.posts, queryFn: postService.getPosts });
+export const usePost = (id: string) => useQuery({ queryKey: [...keys.post, id], queryFn: () => postService.getPostById(id), retry: false });
+export const useFeedback = (id: string) => useQuery({ queryKey: [...keys.feedback, id], queryFn: () => writingFeedbackService.getFeedbackByPostId(id) });
 
-function useInvalidate() {
+/** Shared query roots; each mutation refreshes only the data it can change. */
+const keys = { categories: ["categories"], posts: ["posts"], post: ["post"], feedback: ["feedback"], vocab: ["vocab"] } as const;
+type Root = keyof typeof keys;
+
+function useInvalidate(...roots: Root[]) {
   const qc = useQueryClient();
-  return () => qc.invalidateQueries();
+  return () => Promise.all(roots.map((r) => qc.invalidateQueries({ queryKey: keys[r] })));
 }
 
 export function useCategoryMutations() {
-  const inv = useInvalidate();
+  // Deleting a category can reassign or remove entries and their feedback.
+  const inv = useInvalidate("categories", "posts", "post", "feedback");
   return {
     create: useMutation({ mutationFn: (i: CategoryInput) => categoryService.createCategory(i), onSuccess: inv }),
     update: useMutation({ mutationFn: ({ id, input }: { id: string; input: CategoryInput }) => categoryService.updateCategory(id, input), onSuccess: inv }),
@@ -25,7 +30,7 @@ export function useCategoryMutations() {
 }
 
 export function usePostMutations() {
-  const inv = useInvalidate();
+  const inv = useInvalidate("posts", "post", "feedback");
   return {
     create: useMutation({ mutationFn: (i: PostInput) => postService.createPost(i), onSuccess: inv }),
     update: useMutation({ mutationFn: ({ id, patch }: { id: string; patch: Partial<Post> }) => postService.updatePost(id, patch), onSuccess: inv }),
@@ -35,10 +40,9 @@ export function usePostMutations() {
   };
 }
 
-export const useSavedVocab = () => useQuery({ queryKey: ["vocab"], queryFn: vocabularyService.getSaved });
+export const useSavedVocab = () => useQuery({ queryKey: keys.vocab, queryFn: vocabularyService.getSaved });
 export function useVocabMutations() {
-  const qc = useQueryClient();
-  const inv = () => qc.invalidateQueries({ queryKey: ["vocab"] });
+  const inv = useInvalidate("vocab");
   return {
     save: useMutation({ mutationFn: ({ v, postId }: { v: VocabularySuggestion; postId: string | null }) => vocabularyService.save(v, postId), onSuccess: inv }),
     remove: useMutation({ mutationFn: (word: string) => vocabularyService.remove(word), onSuccess: inv }),
