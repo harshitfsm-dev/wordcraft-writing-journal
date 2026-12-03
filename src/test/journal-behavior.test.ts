@@ -4,7 +4,7 @@ import { categoryService } from "@/services/categoryService";
 import { filterPosts, postService } from "@/services/postService";
 import { writingFeedbackService } from "@/services/writingFeedbackService";
 import { db } from "@/utils/storage";
-import type { Post } from "@/types";
+import type { Post, PostAttachment } from "@/types";
 
 const post = (id: string, date: string, content = "<p>one two</p>"): Post => ({
   id, userId: "u1", title: id, content, categoryId: "c1", status: "draft",
@@ -76,4 +76,24 @@ describe("journal behavior before cleanup", () => {
     expect(db.posts()[0]?.feedbackOutdated).toBe(false);
     expect(db.feedback()).toHaveLength(1);
   }, 10_000);
+
+  it("keeps attached file URLs with a post when saved and edited", async () => {
+    const attachment: PostAttachment = {
+      id: "file-1",
+      name: "memory.txt",
+      type: "text/plain",
+      size: 5,
+      dataUrl: "data:text/plain;base64,SGVsbG8=",
+    };
+    const saved = await postService.createPost({
+      title: "A note with a file",
+      content: "<p>A few words for this note.</p>",
+      categoryId: null,
+      attachments: [attachment],
+    });
+
+    expect((await postService.getPostById(saved.id)).attachments).toEqual([attachment]);
+    const updated = await postService.updatePost(saved.id, { attachments: [] });
+    expect(updated.attachments).toEqual([]);
+  });
 });

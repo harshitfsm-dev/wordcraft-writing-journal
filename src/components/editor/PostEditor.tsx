@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Eye, Loader2, Plus, Save, Sparkles } from "lucide-react";
+import { Eye, Loader2, Paperclip, Plus, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import type { Post } from "@/types";
+import type { Post, PostAttachment } from "@/types";
 import { useCategories, usePostMutations } from "@/hooks/useData";
 import { RichTextEditor } from "./RichTextEditor";
 import { CategoryFormDialog } from "@/components/categories/CategoryFormDialog";
+import { PostAttachmentItem } from "@/components/common/PostAttachmentItem";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CategoryBadge } from "@/components/common";
+import { readPostAttachment } from "@/utils/postAttachments";
 import { countWords, readingTime, stripHtml } from "@/utils/text";
 
 const NEW_CAT = "__new__";
@@ -25,10 +27,13 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
   const [catOpen, setCatOpen] = useState(false);
   const [preview, setPreview] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [attachments, setAttachments] = useState<PostAttachment[]>(post?.attachments ?? []);
+  const [readingAttachments, setReadingAttachments] = useState(false);
+  const attachmentInput = useRef<HTMLInputElement>(null);
 
   const words = countWords(content);
   const chars = stripHtml(content).length;
-  const busy = m.create.isPending || m.update.isPending || analyzing;
+  const busy = m.create.isPending || m.update.isPending || analyzing || readingAttachments;
 
   function validate(full: boolean) {
     const e: Record<string, string> = {};
@@ -40,8 +45,29 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
   }
 
   async function persist(): Promise<Post> {
-    const input = { title: title.trim(), content, categoryId: categoryId || null };
+    const input = { title: title.trim(), content, categoryId: categoryId || null, attachments };
     return post ? m.update.mutateAsync({ id: post.id, patch: input }) : m.create.mutateAsync(input);
+  }
+
+  async function addAttachments(files: FileList | null) {
+    const selected = Array.from(files ?? []);
+    if (!selected.length) return;
+    setReadingAttachments(true);
+    try {
+      const added = await Promise.all(selected.map(readPostAttachment));
+      setAttachments((current) => [...current, ...added]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not read the selected files.");
+    } finally {
+      setReadingAttachments(false);
+    }
+  }
+
+  function saveErrorMessage(error: unknown) {
+    if (error instanceof Error && (error.name.toLowerCase().includes("quota") || error.message.toLowerCase().includes("quota"))) {
+      return "Browser storage is full. Remove one or more files and try again.";
+    }
+    return error instanceof Error ? error.message : "Could not save this entry.";
   }
 
   async function saveDraft() {
@@ -50,7 +76,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
       const saved = await persist();
       toast.success("Draft saved");
       if (!post) navigate({ to: "/edit/$id", params: { id: saved.id }, replace: true });
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error(saveErrorMessage(e)); }
   }
 
   async function submit() {
@@ -62,7 +88,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
       toast.success("Your writing analysis is ready!");
       navigate({ to: "/feedback/$id", params: { id: saved.id } });
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(saveErrorMessage(e));
       setAnalyzing(false);
     }
   }
@@ -111,6 +137,36 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
         <RichTextEditor value={content} onChange={setContent} />
         {errors["content"] && <p className="mt-2 text-xs text-destructive">{errors["content"]}</p>}
       </div>
+
+      <section className="mt-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-sans text-lg font-semibold text-navy">Attachments</h2>
+          <input
+            ref={attachmentInput}
+            type="file"
+            multiple
+            className="sr-only"
+            aria-label="Choose images or files"
+            onChange={(event) => { void addAttachments(event.currentTarget.files); event.currentTarget.value = ""; }}
+          />
+          <Button type="button" variant="outline" onClick={() => attachmentInput.current?.click()} disabled={busy}>
+            {readingAttachments ? <Loader2 className="animate-spin" /> : <Paperclip />} Add images or files
+          </Button>
+        </div>
+        {attachments.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {attachments.map((attachment) => (
+              <PostAttachmentItem
+                key={attachment.id}
+                attachment={attachment}
+                onRemove={() => setAttachments((current) => current.filter((item) => item.id !== attachment.id))}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No attachments</p>
+        )}
+      </section>
 
       <div className="sticky bottom-4 z-10 mt-6 flex flex-wrap justify-end gap-2 rounded-2xl border bg-card/95 p-3 shadow-lift backdrop-blur">
         <Button variant="ghost" onClick={() => setPreview(true)} disabled={busy}><Eye /> Preview</Button>

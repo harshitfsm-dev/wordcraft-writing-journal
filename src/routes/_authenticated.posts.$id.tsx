@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { countWords, formatDate, readingTime } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
 import { downloadEntryMarkdown } from "@/utils/exportActions";
+import { PostAttachmentItem } from "@/components/common/PostAttachmentItem";
 
 export const Route = createFileRoute("/_authenticated/posts/$id")({
   head: () => pageMeta("Entry", "Read your journal entry."),
@@ -49,6 +50,14 @@ function PostDetail() {
       </p>
       <div className="my-8 h-px bg-border" />
       <div className="prose-ink" dangerouslySetInnerHTML={{ __html: p.content || "<p><em>This entry is empty.</em></p>" }} />
+      {!!p.attachments?.length && (
+        <section className="mt-10 border-t border-border pt-6">
+          <h2 className="mb-4 font-sans text-xl font-semibold text-navy">Attachments</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {p.attachments.map((attachment) => <PostAttachmentItem key={attachment.id} attachment={attachment} />)}
+          </div>
+        </section>
+      )}
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this entry?" description="This entry and its feedback will be permanently removed."
         onConfirm={async () => { await remove.mutateAsync(id); toast.success("Entry deleted"); navigate({ to: "/posts" }); }} />

@@ -3,7 +3,7 @@ import { db } from "@/utils/storage";
 import { countWords, delay, stripHtml, uid } from "@/utils/text";
 import { authService } from "./authService";
 
-export type PostInput = Pick<Post, "title" | "content" | "categoryId">;
+export type PostInput = Pick<Post, "title" | "content" | "categoryId"> & { attachments?: Post["attachments"] };
 
 export function filterPosts(posts: Post[], f: PostFilters): Post[] {
   let out = [...posts];
@@ -40,7 +40,7 @@ export const postService = {
   async createPost(input: PostInput): Promise<Post> {
     await delay(300);
     const now = new Date().toISOString();
-    const post: Post = { ...input, id: uid(), userId: authService.currentUserId(), status: "draft", feedbackOutdated: false, createdAt: now, updatedAt: now };
+    const post: Post = { ...input, attachments: input.attachments ?? [], id: uid(), userId: authService.currentUserId(), status: "draft", feedbackOutdated: false, createdAt: now, updatedAt: now };
     db.setPosts([post, ...db.posts()]);
     return post;
   },

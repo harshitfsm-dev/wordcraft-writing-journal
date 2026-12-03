@@ -18,12 +18,21 @@ export interface Category {
 
 export type PostStatus = "draft" | "analyzed";
 
+export interface PostAttachment {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  dataUrl: string;
+}
+
 export interface Post {
   id: string;
   userId: string;
   title: string;
   content: string; // HTML
   categoryId: string | null;
+  attachments?: PostAttachment[];
   status: PostStatus;
   feedbackOutdated: boolean;
   createdAt: string;
