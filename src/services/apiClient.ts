@@ -1,5 +1,6 @@
-import { API_BASE_URL } from "@/lib/config";
+import { API_BASE_URL, USE_MOCK } from "@/lib/config";
 import { session } from "@/utils/session";
+import { mockRequest, mockToken } from "./mockApi";
 /** An error response from the API (its `ApiError` body) or a network failure (status 0). */
 export class ApiRequestError extends Error {
   constructor(message: string, readonly status: number, readonly details: string[] = []) {
@@ -7,7 +8,7 @@ export class ApiRequestError extends Error {
     this.name = "ApiRequestError";
   }
 }
-interface RequestOptions {
+export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   query?: Record<string, string | number | boolean | undefined | (string | number)[]>;
   json?: unknown;
@@ -31,6 +32,7 @@ let refreshing: Promise<string | null> | null = null;
  * because the API rotates the cookie on every refresh. Resolves null when there is no valid session.
  */
 export function refreshAccessToken(): Promise<string | null> {
+  if (USE_MOCK) return Promise.resolve(session.token() ?? mockToken());
   refreshing ??= (async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, { method: "POST", credentials: "include", headers: { Accept: "application/json" } });
@@ -47,6 +49,7 @@ export function refreshAccessToken(): Promise<string | null> {
   return refreshing;
 }
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (USE_MOCK) return mockRequest<T>(path, opts);
   const send = async (token: string | null): Promise<Response> => {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (token) headers["Authorization"] = `Bearer ${token}`;
