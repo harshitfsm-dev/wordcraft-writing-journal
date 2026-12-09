@@ -13,7 +13,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold text-gold-foreground">
         <Feather className="h-5 w-5" />
       </span>
-      <span className={cn("font-serif text-xl font-bold tracking-tight", light ? "text-navy-foreground" : "text-navy")}>Inkwell</span>
+      <span className={cn("font-serif text-xl font-semibold tracking-tight", light ? "text-navy-foreground" : "text-navy")}>Inkwell</span>
     </div>
   );
 }
@@ -22,7 +22,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-3xl font-bold">{title}</h1>
+        <h1 className="text-3xl font-semibold">{title}</h1>
         {subtitle && <p className="mt-1.5 text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -43,7 +43,7 @@ export function EmptyState({ icon, title, text, action }: { icon: ReactNode; tit
   return (
     <div className="surface flex flex-col items-center px-6 py-16 text-center">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-soft text-navy">{icon}</div>
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {text && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>

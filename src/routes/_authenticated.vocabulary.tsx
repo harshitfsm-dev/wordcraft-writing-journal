@@ -45,8 +45,8 @@ function VocabularyPage() {
               <article key={w.id} className="surface p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-3xl font-bold">{w.word}</h2>
-                    {w.partOfSpeech && <p className="text-xs font-medium uppercase tracking-wide text-gold">{w.partOfSpeech}</p>}
+                    <h2 className="font-serif text-3xl font-semibold">{w.word}</h2>
+                    {w.partOfSpeech && <p className="text-xs font-medium text-muted-foreground">{w.partOfSpeech}</p>}
                   </div>
                   <div className="flex">
                     <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => pronounce(w.word)}><Volume2 /></Button>
@@ -56,7 +56,7 @@ function VocabularyPage() {
                 </div>
                 <p className="mt-3">{w.meaning}</p>
                 {w.originalWord && <p className="mt-2 text-sm text-muted-foreground">Use instead of <span className="rounded bg-secondary px-1.5 py-0.5">{w.originalWord}</span></p>}
-                <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-subtle">How to use it</p>
+                <p className="mb-2 mt-5 text-xs font-medium text-muted-foreground">How to use it</p>
                 <ul className="space-y-2">
                   {w.examples.map((ex, i) => (
                     <li key={i} className="border-l-2 border-gold pl-3 font-serif italic text-muted-foreground">“{ex}”</li>

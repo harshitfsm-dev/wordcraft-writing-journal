@@ -19,7 +19,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="font-serif text-7xl font-bold text-gold">404</p>
+        <p className="font-serif text-7xl font-semibold text-gold">404</p>
         <h1 className="mt-4 text-xl font-semibold">This page is a blank sheet</h1>
         <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist or has been moved.</p>
         <Button asChild variant="gold" className="mt-6">

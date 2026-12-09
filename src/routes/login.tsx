@@ -52,8 +52,8 @@ function LoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-3xl font-bold">Welcome back, writer.</h1>
-      <p className="mt-2 text-muted-foreground">Sign in to continue your writing journey.</p>
+      <h1 className="text-3xl font-semibold">Sign in to Inkwell</h1>
+      <p className="mt-2 text-muted-foreground">Pick up your journal where you left it</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>

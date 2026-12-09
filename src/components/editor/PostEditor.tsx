@@ -119,7 +119,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Give your thoughts a title..."
-        className="w-full bg-transparent font-serif text-3xl font-bold text-navy outline-none placeholder:text-subtle sm:text-4xl"
+        className="w-full bg-transparent font-serif text-3xl font-semibold text-navy outline-none placeholder:text-subtle sm:text-4xl"
       />
       {errors["title"] && <p className="mt-1 text-xs text-destructive">{errors["title"]}</p>}
 
@@ -194,7 +194,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
           <DialogTitle className="sr-only">Preview</DialogTitle>
           <div className="px-2 py-4 sm:px-6">
             <CategoryBadge category={category} />
-            <h1 className="mt-4 font-serif text-4xl font-bold">{title || "Untitled entry"}</h1>
+            <h1 className="mt-4 font-serif text-4xl font-semibold">{title || "Untitled entry"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{readingTime(words)} · {words} words</p>
             <div className="prose-ink mt-8" dangerouslySetInnerHTML={{ __html: content || "<p><em>Nothing written yet.</em></p>" }} />
           </div>
@@ -204,7 +204,6 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
       {analyzing && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy/90 backdrop-blur-sm">
           <div className="relative">
-            <span className="absolute inset-0 animate-ping rounded-full bg-gold/30" />
             <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gold text-gold-foreground"><Sparkles className="h-7 w-7" /></span>
           </div>
           <p className="mt-6 font-serif text-2xl text-navy-foreground">Analyzing your writing...</p>

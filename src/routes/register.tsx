@@ -69,8 +69,8 @@ function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-3xl font-bold">Start your writing journey.</h1>
-      <p className="mt-2 text-muted-foreground">Create a free account in seconds.</p>
+      <h1 className="text-3xl font-semibold">Create your account</h1>
+      <p className="mt-2 text-muted-foreground">Start a journal that gives your writing feedback</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {field("name", "Full name", "text", "Jane Austen")}
         {field("email", "Email", "email", "you@example.com")}
