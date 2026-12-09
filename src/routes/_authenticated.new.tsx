@@ -3,7 +3,8 @@ import { z } from "zod";
 import { PageHeader } from "@/components/common";
 import { PostEditor } from "@/components/editor/PostEditor";
 import { pageMeta } from "@/lib/seo";
-import { db } from "@/utils/storage";
+import { useFeedback, usePost } from "@/hooks/useData";
+import { Spinner } from "@/components/common";
 
 export const Route = createFileRoute("/_authenticated/new")({
   validateSearch: z.object({ from: z.string().optional() }),
@@ -14,8 +15,11 @@ export const Route = createFileRoute("/_authenticated/new")({
 function NewEntry() {
   const { from } = Route.useSearch();
   // "Use improved version as new draft" passes the source post id.
-  const fb = from ? db.feedback().find((f) => f.postId === from) : undefined;
-  const src = from ? db.posts().find((p) => p.id === from) : undefined;
+  const fbQuery = useFeedback(from ?? "");
+  const srcQuery = usePost(from ?? "");
+  if (from && (fbQuery.isLoading || srcQuery.isLoading)) return <Spinner label="Loading the improved version…" />;
+  const fb = fbQuery.data ?? undefined;
+  const src = srcQuery.data;
   const initial = fb
     ? { title: fb.improvedVersion.title, content: fb.improvedVersion.content.replace(/<\/?mark>/g, ""), categoryId: src?.categoryId ?? null }
     : undefined;

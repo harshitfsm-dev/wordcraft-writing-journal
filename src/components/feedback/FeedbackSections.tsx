@@ -25,7 +25,7 @@ export function VocabularyCard({ v, saved, onToggleSave }: { v: VocabularySugges
       <div className="flex items-start justify-between">
         <div>
           <h3 className="font-serif text-2xl font-bold">{v.word}</h3>
-          <p className="text-xs font-medium uppercase tracking-wide text-gold">{v.partOfSpeech}</p>
+          {v.partOfSpeech && <p className="text-xs font-medium uppercase tracking-wide text-gold">{v.partOfSpeech}</p>}
         </div>
         <div className="flex">
           <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => pronounce(v.word)}><Volume2 /></Button>
@@ -36,14 +36,16 @@ export function VocabularyCard({ v, saved, onToggleSave }: { v: VocabularySugges
           <Button size="icon" variant="ghost" aria-label="Copy word" onClick={() => copy(v.word, `"${v.word}" copied`)}><Copy /></Button>
         </div>
       </div>
-      <p className="mt-3 text-sm">{v.meaning}</p>
+      {v.meaning && <p className="mt-3 text-sm">{v.meaning}</p>}
       {v.originalWord && (
         <p className="mt-3 text-sm text-muted-foreground">Instead of <span className="rounded bg-secondary px-1.5 py-0.5 line-through">{v.originalWord}</span></p>
       )}
-      <button onClick={() => setOpen((o) => !o)} className="mt-4 flex items-center gap-1 text-sm font-medium text-navy">
-        {open ? "Hide example" : "See it in a sentence"} <ChevronDown className={cn("h-4 w-4 transition", open && "rotate-180")} />
-      </button>
-      {open && <p className="mt-2 border-l-2 border-gold pl-3 font-serif italic text-muted-foreground">“{v.exampleSentence}”</p>}
+      {v.exampleSentence && (
+        <button onClick={() => setOpen((o) => !o)} className="mt-4 flex items-center gap-1 text-sm font-medium text-navy">
+          {open ? "Hide example" : "See it in a sentence"} <ChevronDown className={cn("h-4 w-4 transition", open && "rotate-180")} />
+        </button>
+      )}
+      {open && v.exampleSentence && <p className="mt-2 border-l-2 border-gold pl-3 font-serif italic text-muted-foreground">“{v.exampleSentence}”</p>}
     </div>
   );
 }
@@ -66,7 +68,7 @@ export function SentenceCard({ s, i }: { s: SentenceImprovement; i: number }) {
           <p className="font-serif text-navy">{s.improved}</p>
         </div>
       </div>
-      <p className="mt-3 flex gap-2 text-sm text-muted-foreground"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{s.explanation}</p>
+      {s.explanation && <p className="mt-3 flex gap-2 text-sm text-muted-foreground"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{s.explanation}</p>}
     </div>
   );
 }

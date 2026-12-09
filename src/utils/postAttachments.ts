@@ -25,6 +25,7 @@ export function readPostAttachment(file: File): Promise<PostAttachment> {
         type: file.type || "application/octet-stream",
         size: file.size,
         dataUrl: reader.result,
+        file,
       });
     };
     reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));

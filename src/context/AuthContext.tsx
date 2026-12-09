@@ -19,8 +19,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setUser(authService.getCurrentUser());
-    setReady(true);
+    let live = true;
+    void authService.restore().then((u) => {
+      if (!live) return;
+      setUser(u);
+      setReady(true);
+    });
+    return () => { live = false; };
   }, []);
 
   const login = useCallback(async (e: string, p: string, r?: boolean) => {

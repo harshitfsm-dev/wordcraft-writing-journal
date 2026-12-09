@@ -1,42 +1,45 @@
-import type { PublicUser, User } from "@/types";
-import { db, ensureSeed } from "@/utils/storage";
-import { delay, uid } from "@/utils/text";
-
-const toPublic = ({ password: _p, ...u }: User): PublicUser => u;
-
+import type { PublicUser } from "@/types";
+import { session, decodeToken } from "@/utils/session";
+import { api, refreshAccessToken } from "./apiClient";
+interface AuthResponse { accessToken: string; tokenType: string; expiresIn: number }
+interface UserResponse { id: number; name: string; email: string }
 export const authService = {
+  /** Signs in. The API also sets the httpOnly refresh cookie, which keeps the session alive. */
   async login(email: string, password: string, remember = true): Promise<PublicUser> {
-    ensureSeed();
-    await delay(500);
-    const user = db.users().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!user || user.password !== password) throw new Error("Invalid email or password.");
-    db.setSession({ userId: user.id }, remember);
-    return toPublic(user);
+    const cleanEmail = email.trim();
+    const res = await api<AuthResponse>("/api/auth/login", { method: "POST", json: { email: cleanEmail, password }, anonymous: true });
+    const claims = decodeToken(res.accessToken);
+    if (!claims) throw new Error("The server returned an unreadable sign-in token.");
+    // The login response carries only a token, so the name comes from sign-up on this browser, else the email.
+    const user: PublicUser = {
+      id: claims.sub,
+      email: claims.email ?? cleanEmail.toLowerCase(),
+      name: session.nameFor(cleanEmail) ?? cleanEmail.split("@")[0] ?? cleanEmail,
+    };
+    session.save(res.accessToken, user, remember);
+    return user;
   },
+  /** Creates the account, then signs in because registration does not return a token. */
   async register(name: string, email: string, password: string): Promise<PublicUser> {
-    ensureSeed();
-    await delay(500);
-    const users = db.users();
-    if (users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) throw new Error("An account with this email already exists.");
-    const user: User = { id: uid(), name: name.trim(), email: email.trim(), password, createdAt: new Date().toISOString() };
-    db.setUsers([...users, user]);
-    db.setSession({ userId: user.id });
-    return toPublic(user);
+    const created = await api<UserResponse>("/api/auth/register", { method: "POST", json: { name: name.trim(), email: email.trim(), password }, anonymous: true });
+    session.rememberName(created.email, created.name);
+    return authService.login(email, password, true);
   },
+  /** Ends the session on the server (revokes the refresh token and clears the cookie), then forgets it here. */
   async logout() {
-    await delay(150);
-    db.setSession(null);
+    try {
+      await api<void>("/api/auth/logout", { method: "POST", anonymous: true });
+    } catch {
+      // Signing out locally must work even when the server is unreachable.
+    }
+    session.clear();
   },
-  getCurrentUser(): PublicUser | null {
-    ensureSeed();
-    const s = db.session();
-    if (!s) return null;
-    const u = db.users().find((x) => x.id === s.userId);
-    return u ? toPublic(u) : null;
-  },
-  currentUserId(): string {
-    const s = db.session();
-    if (!s) throw new Error("Not signed in");
-    return s.userId;
+  /** On page load: recover the signed-in user from the refresh cookie, or null when there is no session. */
+  async restore(): Promise<PublicUser | null> {
+    const profile = session.profile();
+    if (!profile) return null;
+    if (session.token() || (await refreshAccessToken())) return profile;
+    session.clear();
+    return null;
   },
 };

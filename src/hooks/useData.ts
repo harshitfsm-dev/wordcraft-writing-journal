@@ -1,14 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { categoryService, type CategoryInput, type DeleteMode } from "@/services/categoryService";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { categoryService, type CategoryInput } from "@/services/categoryService";
 import { postService, type PostInput } from "@/services/postService";
 import { writingFeedbackService } from "@/services/writingFeedbackService";
 import { vocabularyService } from "@/services/vocabularyService";
-import type { Post, VocabularySuggestion } from "@/types";
+import type { Post, PostFilters, VocabularySuggestion } from "@/types";
 
 export const useCategories = () => useQuery({ queryKey: keys.categories, queryFn: categoryService.getCategories });
 export const usePosts = () => useQuery({ queryKey: keys.posts, queryFn: postService.getPosts });
-export const usePost = (id: string) => useQuery({ queryKey: [...keys.post, id], queryFn: () => postService.getPostById(id), retry: false });
-export const useFeedback = (id: string) => useQuery({ queryKey: [...keys.feedback, id], queryFn: () => writingFeedbackService.getFeedbackByPostId(id) });
+/** Entries matching the filters, searched by the API. Keeps the previous list on screen while refetching. */
+export const usePostSearch = (filters: PostFilters) =>
+  useQuery({ queryKey: [...keys.posts, "search", filters], queryFn: () => postService.getPostsByFilters(filters), placeholderData: keepPreviousData });
+export const usePost = (id: string) => useQuery({ queryKey: [...keys.post, id], queryFn: () => postService.getPostById(id), retry: false, enabled: !!id });
+export const useFeedback = (id: string) => useQuery({ queryKey: [...keys.feedback, id], queryFn: () => writingFeedbackService.getFeedbackByPostId(id), enabled: !!id });
 
 /** Shared query roots; each mutation refreshes only the data it can change. */
 const keys = { categories: ["categories"], posts: ["posts"], post: ["post"], feedback: ["feedback"], vocab: ["vocab"] } as const;
@@ -25,7 +28,7 @@ export function useCategoryMutations() {
   return {
     create: useMutation({ mutationFn: (i: CategoryInput) => categoryService.createCategory(i), onSuccess: inv }),
     update: useMutation({ mutationFn: ({ id, input }: { id: string; input: CategoryInput }) => categoryService.updateCategory(id, input), onSuccess: inv }),
-    remove: useMutation({ mutationFn: ({ id, mode }: { id: string; mode: DeleteMode }) => categoryService.deleteCategory(id, mode), onSuccess: inv }),
+    remove: useMutation({ mutationFn: (id: string) => categoryService.deleteCategory(id), onSuccess: inv }),
   };
 }
 
@@ -33,6 +36,7 @@ export function usePostMutations() {
   const inv = useInvalidate("posts", "post", "feedback");
   return {
     create: useMutation({ mutationFn: (i: PostInput) => postService.createPost(i), onSuccess: inv }),
+    submit: useMutation({ mutationFn: (i: PostInput) => postService.submitPost(i), onSuccess: inv }),
     update: useMutation({ mutationFn: ({ id, patch }: { id: string; patch: Partial<Post> }) => postService.updatePost(id, patch), onSuccess: inv }),
     remove: useMutation({ mutationFn: (id: string) => postService.deletePost(id), onSuccess: inv }),
     analyze: useMutation({ mutationFn: (id: string) => writingFeedbackService.generateFeedback(id), onSuccess: inv }),

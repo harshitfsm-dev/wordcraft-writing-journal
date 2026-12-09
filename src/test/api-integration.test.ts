@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authService } from "@/services/authService";
+import { categoryService } from "@/services/categoryService";
+import { postService } from "@/services/postService";
+import { writingFeedbackService } from "@/services/writingFeedbackService";
+import { session } from "@/utils/session";
+import { ApiRequestError } from "@/services/apiClient";
+import { fakeToken, page, rawPost, signIn, stubApi, type Call } from "./apiMock";
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); session.clear(); });
+afterEach(() => vi.unstubAllGlobals());
+describe("auth", () => {
+  const tokens = (sub = "42", email = "a@b.co") => ({ accessToken: fakeToken(sub, email), tokenType: "Bearer", expiresIn: 900 });
+  it("signs in, sending cookies, and keeps the profile", async () => {
+    const { fetchMock } = stubApi({ "POST /api/auth/login": tokens() });
+    const user = await authService.login("A@b.co", "password1");
+    expect(user).toMatchObject({ id: "42", email: "a@b.co" });
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit).credentials).toBe("include");
+    expect(session.token()).not.toBeNull();
+    expect(session.profile()?.id).toBe("42");
+  });
+  it("registers, then signs in, and remembers the name", async () => {
+    stubApi({
+      "POST /api/auth/register": { status: 201, body: { id: 5, name: "Maya", email: "m@x.co" } },
+      "POST /api/auth/login": tokens("5", "m@x.co"),
+    });
+    expect(await authService.register("Maya", "m@x.co", "password1")).toMatchObject({ id: "5", name: "Maya" });
+  });
+  it("shows the API's message for bad credentials", async () => {
+    stubApi({ "POST /api/auth/login": { status: 401, body: { message: "Invalid email or password" } } });
+    await expect(authService.login("a@b.co", "bad")).rejects.toThrow("Invalid email or password");
+  });
+  it("restores the session from the refresh cookie after a reload", async () => {
+    session.save(fakeToken(), { id: "42", name: "A", email: "a@b.co" }, true);
+    session.setToken(null); // a reload drops the in-memory token
+    const { calls } = stubApi({ "POST /api/auth/refresh": tokens() });
+    expect((await authService.restore())?.id).toBe("42");
+    expect(calls.map((c) => c.path)).toEqual(["/api/auth/refresh"]);
+    expect(session.token()).not.toBeNull();
+  });
+  it("does not call the API when nobody was signed in", async () => {
+    const { fetchMock } = stubApi({});
+    expect(await authService.restore()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("signs the user out when the refresh cookie is no longer valid", async () => {
+    session.save(fakeToken(), { id: "42", name: "A", email: "a@b.co" }, true);
+    session.setToken(null);
+    stubApi({ "POST /api/auth/refresh": { status: 401, body: { message: "expired" } } });
+    expect(await authService.restore()).toBeNull();
+    expect(session.profile()).toBeNull();
+  });
+  it("logs out on the server and clears the session, even if the server is down", async () => {
+    session.save(fakeToken(), { id: "42", name: "A", email: "a@b.co" }, true);
+    const { calls } = stubApi({ "POST /api/auth/logout": { status: 204 } });
+    await authService.logout();
+    expect(calls[0]?.path).toBe("/api/auth/logout");
+    expect(session.profile()).toBeNull();
+    session.save(fakeToken(), { id: "42", name: "A", email: "a@b.co" }, true);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
+    await authService.logout();
+    expect(session.token()).toBeNull();
+  });
+});
+describe("requests", () => {
+  it("send the bearer token", async () => {
+    signIn();
+    const { calls } = stubApi({ "GET /api/categories": [] });
+    await categoryService.getCategories();
+    expect(calls[0]?.headers["Authorization"]).toMatch(/^Bearer /);
+  });
+  it("refresh once and retry when the access token is rejected", async () => {
+    signIn();
+    let n = 0;
+    const { calls } = stubApi({
+      "GET /api/categories": () => (n++ === 0 ? { status: 401, body: { message: "expired" } } : []),
+      "POST /api/auth/refresh": { accessToken: fakeToken("1"), tokenType: "Bearer", expiresIn: 900 },
+    });
+    expect(await categoryService.getCategories()).toEqual([]);
+    expect(calls.map((c) => c.path)).toEqual(["/api/categories", "/api/auth/refresh", "/api/categories"]);
+  });
+  it("share one refresh between simultaneous requests", async () => {
+    signIn();
+    session.setToken(null);
+    const { calls } = stubApi({
+      "GET /api/categories": [],
+      "POST /api/auth/refresh": { accessToken: fakeToken("1"), tokenType: "Bearer", expiresIn: 900 },
+    });
+    await Promise.all([categoryService.getCategories(), categoryService.getCategories(), categoryService.getCategories()]);
+    expect(calls.filter((c) => c.path === "/api/auth/refresh")).toHaveLength(1);
+  });
+  it("fail as signed out when there is no session to refresh", async () => {
+    stubApi({ "POST /api/auth/refresh": { status: 401, body: {} } });
+    await expect(categoryService.getCategories()).rejects.toMatchObject({ status: 401 });
+    await expect(categoryService.getCategories()).rejects.toBeInstanceOf(ApiRequestError);
+  });
+  it("report an unreachable server", async () => {
+    signIn();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fail")));
+    await expect(categoryService.getCategories()).rejects.toThrow(/reach the server/);
+  });
+});
+describe("categories", () => {
+  beforeEach(signIn);
+  it("maps colour to color and keeps the creation date", async () => {
+    stubApi({ "GET /api/categories": [{ id: 3, name: "Notes", description: null, colour: "#fff", isActive: true, createdAt: "2026-01-01T00:00:00" }] });
+    expect(await categoryService.getCategories()).toEqual([{ id: "3", name: "Notes", description: "", color: "#fff", createdAt: "2026-01-01T00:00:00" }]);
+  });
+  it("deletes only the category, since the API keeps its posts", async () => {
+    const { calls } = stubApi({ "DELETE /api/categories/3": { status: 204 } });
+    await categoryService.deleteCategory("3");
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(["DELETE /api/categories/3"]);
+  });
+});
+describe("posts and feedback", () => {
+  beforeEach(signIn);
+  const analyzed = rawPost({ aiImprovedTitle: "Better", aiImprovedDescription: "<p>Better text</p>", improvedSentences: [{ original: "a", improved: "b" }] });
+  it("asks the API to search, filter and sort", async () => {
+    const { calls } = stubApi({ "GET /api/posts": page([rawPost({ id: 1, categories: [{ id: 3 }] })]) });
+    await postService.getPostsByFilters({ search: "lake", categoryId: "3", from: "2026-11-01", to: "2026-11-30", sort: "words" });
+    const q = calls[0]!.query;
+    expect([q.get("q"), q.getAll("categoryId"), q.get("createdFrom"), q.get("createdTo"), q.get("sort"), q.get("order")]).toEqual(["lake", ["3"], "2026-11-01", "2026-11-30", "wordCount", "desc"]);
+  });
+  it("keeps only uncategorized posts for the 'none' filter", async () => {
+    stubApi({ "GET /api/posts": page([rawPost({ id: 1, categories: [{ id: 3 }] }), rawPost({ id: 2 })]) });
+    expect((await postService.getPostsByFilters({ categoryId: "none" })).map((p) => p.id)).toEqual(["2"]);
+  });
+  it("reads every page of posts", async () => {
+    const pages = [{ ...page([rawPost({ id: 1 })]), totalPages: 2 }, { ...page([rawPost({ id: 2 })]), page: 1, totalPages: 2 }];
+    stubApi({ "GET /api/posts": (c: Call) => pages[Number(c.query.get("page"))] });
+    expect((await postService.getPosts()).map((p) => p.id)).toEqual(["1", "2"]);
+  });
+  it("maps a post and derives its status", async () => {
+    stubApi({ "GET /api/posts/1": rawPost({ categories: [{ id: 9 }, { id: 8 }] }), "GET /api/posts/2": { ...analyzed, id: 2 } });
+    expect(await postService.getPostById("1")).toMatchObject({ content: "<p>The lake was calm.</p>", categoryId: "9", status: "draft" });
+    expect((await postService.getPostById("2")).status).toBe("analyzed");
+  });
+  it("creates a post, caches the vocabulary suggestions and reports the analysis status", async () => {
+    const { calls } = stubApi({
+      "POST /api/posts": { status: 201, body: { post: { ...analyzed }, analysisStatus: "COMPLETED", vocabularySuggestions: [{ actualWord: "happy", suggestedWord: "elated" }] } },
+      "GET /api/posts/1": analyzed,
+    });
+    const res = await postService.submitPost({ title: "T", content: "<p>x</p>", categoryId: "3", isPublished: true });
+    expect(res.analysisStatus).toBe("COMPLETED");
+    expect(calls[0]?.body).toEqual({ title: "T", description: "<p>x</p>", categoryIds: [3], isPublished: true });
+    const fb = await writingFeedbackService.getFeedbackByPostId("1");
+    expect(fb?.vocabulary).toEqual([{ word: "elated", originalWord: "happy", partOfSpeech: "", meaning: "", exampleSentence: "" }]);
+    expect(fb?.improvedVersion).toEqual({ title: "Better", content: "<p>Better text</p>" });
+  });
+  it("has no feedback for a post that was never analyzed", async () => {
+    stubApi({ "GET /api/posts/1": rawPost() });
+    expect(await writingFeedbackService.getFeedbackByPostId("1")).toBeNull();
+  });
+  it("merges an edit into the full post, uploads new files and removes dropped ones", async () => {
+    const file = new File(["hello"], "note.md", { type: "text/markdown" });
+    const before = rawPost({ categories: [{ id: 3 }], media: [{ id: 11, fileName: "old.png", contentType: "image/png", fileSize: 1, url: "u" }] });
+    const { calls } = stubApi({
+      "GET /api/posts/1": before, "PUT /api/posts/1": before,
+      "DELETE /api/posts/1/media/11": { status: 204 }, "POST /api/posts/1/media": { status: 201, body: [] },
+    });
+    await postService.updatePost("1", { title: "New title", attachments: [{ id: "x", name: "note.md", type: "text/markdown", size: 5, dataUrl: "", file }] });
+    const put = calls.find((c) => c.method === "PUT");
+    expect(put?.body).toEqual({ title: "New title", description: "<p>The lake was calm.</p>", categoryIds: [3], isPublished: false });
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(expect.arrayContaining(["DELETE /api/posts/1/media/11", "POST /api/posts/1/media"]));
+  });
+  it("marks edited analyzed entries outdated until they are analyzed again", async () => {
+    stubApi({
+      "GET /api/posts/1": analyzed, "PUT /api/posts/1": analyzed,
+      "POST /api/posts/1/analyze": { post: analyzed, analysisStatus: "COMPLETED", vocabularySuggestions: [] },
+    });
+    await postService.updatePost("1", { title: "Changed" });
+    expect((await postService.getPostById("1")).feedbackOutdated).toBe(true);
+    await writingFeedbackService.generateFeedback("1");
+    expect((await postService.getPostById("1")).feedbackOutdated).toBe(false);
+  });
+});

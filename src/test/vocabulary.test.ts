@@ -1,25 +1,34 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { vocabularyService } from "@/services/vocabularyService";
-import { authService } from "@/services/authService";
-
-const v = { word: "Elated", partOfSpeech: "Adjective", meaning: "Very happy.", originalWord: "very happy", exampleSentence: "She was elated." };
-
+import { ApiRequestError } from "@/services/apiClient";
+import { page, signIn, stubApi } from "./apiMock";
+const elated = { id: 7, word: "Elated", meaning: "Very happy.", description: null, sentences: ["She was elated.", "He felt elated."], sourcePostId: 4, createdAt: "2026-11-01T10:00:00" };
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); signIn(); });
+afterEach(() => vi.unstubAllGlobals());
 describe("saved vocabulary", () => {
-  beforeEach(() => { localStorage.clear(); vi.spyOn(authService, "currentUserId").mockReturnValue("u1"); });
-  it("saves a word once with several example sentences", async () => {
-    await vocabularyService.save(v, "p1");
-    await vocabularyService.save({ ...v, word: "elated" }, "p2");
+  it("lists words with their API-written sentences", async () => {
+    stubApi({ "GET /api/vocabulary": page([elated]) });
     const list = await vocabularyService.getSaved();
-    expect(list).toHaveLength(1);
-    expect(list[0]!.examples[0]).toBe("She was elated.");
-    expect(list[0]!.examples.length).toBe(4);
+    expect(list).toEqual([{ id: "7", word: "Elated", meaning: "Very happy.", partOfSpeech: "", originalWord: "", examples: elated.sentences, sourcePostId: "4", savedAt: "2026-11-01T10:00:00" }]);
   });
-  it("only shows the signed-in user's words and can remove them", async () => {
-    await vocabularyService.save(v, null);
-    vi.spyOn(authService, "currentUserId").mockReturnValue("u2");
-    expect(await vocabularyService.getSaved()).toHaveLength(0);
-    vi.spyOn(authService, "currentUserId").mockReturnValue("u1");
+  it("sends the word and its source post when saving, since the API generates the rest", async () => {
+    const { calls } = stubApi({ "POST /api/vocabulary": { status: 201, body: elated } });
+    await vocabularyService.save({ word: "Elated" }, "4");
+    expect(calls[0]?.body).toEqual({ word: "Elated", sourcePostId: 4 });
+    await vocabularyService.save({ word: "Elated" });
+    expect(calls[1]?.body).toEqual({ word: "Elated" });
+  });
+  it("returns the existing word when it is already saved (409)", async () => {
+    stubApi({ "POST /api/vocabulary": { status: 409, body: { message: "exists" } }, "GET /api/vocabulary": page([elated]) });
+    expect((await vocabularyService.save({ word: "elated" })).id).toBe("7");
+  });
+  it("surfaces other save failures", async () => {
+    stubApi({ "POST /api/vocabulary": { status: 502, body: { message: "AI unavailable" } } });
+    await expect(vocabularyService.save({ word: "Elated" })).rejects.toThrow(ApiRequestError);
+  });
+  it("removes a word by name, ignoring case", async () => {
+    const { calls } = stubApi({ "GET /api/vocabulary": page([elated]), "DELETE /api/vocabulary/7": { status: 204 } });
     await vocabularyService.remove("ELATED");
-    expect(await vocabularyService.getSaved()).toHaveLength(0);
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("DELETE /api/vocabulary/7");
   });
 });

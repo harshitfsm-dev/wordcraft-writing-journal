@@ -1,11 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Download, Eye, FileDown, FileText, MoreHorizontal, Pencil, PenLine, Search, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Post, SortOption } from "@/types";
-import { useCategories, usePostMutations, usePosts } from "@/hooks/useData";
-import { filterPosts } from "@/services/postService";
+import { useCategories, usePostMutations, usePostSearch, usePosts } from "@/hooks/useData";
 import { CategoryBadge, ConfirmDialog, EmptyState, PageHeader, Spinner, StatusBadge } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +39,14 @@ function PostsPage() {
   const [deleting, setDeleting] = useState<Post | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  const list = useMemo(() => filterPosts(posts.data ?? [], { search: q, categoryId: category, from, to, sort }), [posts.data, q, category, from, to, sort]);
+  // Wait for a pause in typing before asking the API to search.
+  const [search_, setSearch_] = useState(q);
+  useEffect(() => {
+    const t = setTimeout(() => setSearch_(q), 300);
+    return () => clearTimeout(t);
+  }, [q]);
+  const filtered = usePostSearch({ search: search_, categoryId: category, from, to, sort });
+  const list = filtered.data ?? [];
   const catMap = new Map((cats.data ?? []).map((c) => [c.id, c]));
   const dirty = q || category !== "all" || from || to || sort !== "newest";
 
@@ -54,7 +60,7 @@ function PostsPage() {
   }
   function clear() { setQ(""); setCategory("all"); setFrom(""); setTo(""); setSort("newest"); }
 
-  if (posts.isLoading || cats.isLoading) return <Spinner label="Loading your writing…" />;
+  if (posts.isLoading || cats.isLoading || filtered.isLoading) return <Spinner label="Loading your writing…" />;
 
   return (
     <div>

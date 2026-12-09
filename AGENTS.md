@@ -1,9 +1,10 @@
 ## Architecture
-- Frontend-only: all data lives in localStorage via `src/utils/storage.ts`; UI talks only to async mock services in `src/services/*` so a real backend can replace them without touching components.
-- The app is mock-only: it must not depend on a Cloud SDK or make Cloud requests.
-- Writing feedback is produced by `src/data/mockFeedback.ts` behind `writingFeedbackService`; components depend only on the `WritingFeedback` type.
-- Signed-in pages live under the `_authenticated` pathless layout, which guards on the client because the session is in localStorage.
+- Data comes from the Daymark API (Java, `/Users/HS105833/Desktop/Learning/Java/daymark`). UI talks only to `src/services/*`, which call it through `src/services/apiClient.ts` and map responses to the app types in `src/types`; components never call `fetch`.
+- The API origin is `VITE_API_BASE_URL` (see `.env.example`). Empty means same origin: the dev server (fixed on port 3000, which the API's `CORS_ALLOWED_ORIGINS` allows) proxies `/api` to `API_PROXY_TARGET` (default `http://localhost:8080`). Requests send cookies (`credentials: "include"`), and a deployed API origin must be listed in `CORS_ALLOWED_ORIGINS`.
+- The app must not depend on a Cloud SDK or make Cloud requests.
+- Writing feedback is derived from the analyzed post (`aiImproved*`, `improvedSentences`) in `writingFeedbackService`; components depend only on the `WritingFeedback` type. Values the API does not provide (vocabulary suggestions, "outdated" and "saved" flags) are kept in the browser by `src/utils/suggestionCache.ts`.
+- The 15-minute access token lives in memory only (`src/utils/session.ts`); the httpOnly `refresh_token` cookie restores it after a reload and `apiClient` refreshes once on a 401. Post search, category, date and sort filters are sent to `GET /api/posts`. Signed-in pages live under the `_authenticated` pathless layout, which guards on the client.
 - Markdown export is split in three: `src/utils/markdown.ts` (HTML→Markdown, front matter, filenames), `src/services/exportService.ts` (builds the Blob and picks the filename), `src/utils/download.ts` (hands it to the browser). UI only calls the service then `deliverFile` — never JSZip or storage directly — so exports stay testable and swappable.
 - Query keys live in `src/hooks/useData.ts`; each mutation invalidates only the roots it can change (category changes include posts and feedback because deletion cascades) — avoids refetching unrelated data.
 - Shared browser actions (`copy`, `pronounce`) live in `src/utils/browserActions.ts` and single-entry export in `src/utils/exportActions.ts` — one implementation per action.
-- Post attachments are stored as data URLs with each local post and rendered by one shared attachment item, keeping create, edit, and detail views consistent without remote storage.
+- Post attachments are uploaded to the API as multipart files (`PostAttachment.file` marks one not yet uploaded) and rendered by one shared attachment item, keeping create, edit, and detail views consistent.

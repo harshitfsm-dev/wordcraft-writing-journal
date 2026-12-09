@@ -8,7 +8,7 @@ import type { Post } from "@/types";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/utils/download", () => ({ deliverFile: vi.fn() }));
-const post: Post = { id: "p1", userId: "u1", title: "Notes", content: "<p>Example</p>", categoryId: null,
+const post: Post = { id: "p1", title: "Notes", content: "<p>Example</p>", categoryId: null, isPublished: false,
   status: "draft", feedbackOutdated: false, createdAt: "2026-11-01", updatedAt: "2026-11-01" };
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.clearAllMocks(); });

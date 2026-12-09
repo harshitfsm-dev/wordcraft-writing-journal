@@ -1,15 +1,11 @@
-export interface User {
+export interface PublicUser {
   id: string;
   name: string;
   email: string;
-  password: string;
-  createdAt: string;
 }
-export type PublicUser = Omit<User, "password">;
 
 export interface Category {
   id: string;
-  userId: string;
   name: string;
   description: string;
   color: string;
@@ -23,16 +19,19 @@ export interface PostAttachment {
   name: string;
   type: string;
   size: number;
+  /** Download URL (a temporary signed link from the API) or a local preview for a file not yet uploaded. */
   dataUrl: string;
+  /** Present only for a file chosen in the editor that has not been uploaded yet. */
+  file?: File;
 }
 
 export interface Post {
   id: string;
-  userId: string;
   title: string;
   content: string; // HTML
   categoryId: string | null;
   attachments?: PostAttachment[];
+  isPublished: boolean;
   status: PostStatus;
   feedbackOutdated: boolean;
   createdAt: string;
@@ -62,7 +61,6 @@ export interface WritingFeedback {
 
 export interface SavedWord {
   id: string;
-  userId: string;
   word: string;
   partOfSpeech: string;
   meaning: string;

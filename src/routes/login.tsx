@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/context/AuthContext";
-import { DEMO_EMAIL, DEMO_PASSWORD } from "@/data/seed";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -63,7 +62,7 @@ function LoginPage() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <button type="button" className="text-xs font-medium text-navy hover:underline" onClick={() => toast.info("Password reset is not available in this demo. Use the demo credentials below.")}>
+            <button type="button" className="text-xs font-medium text-navy hover:underline" onClick={() => toast.info("Password reset is not available yet.")}>
               Forgot password?
             </button>
           </div>
@@ -77,14 +76,6 @@ function LoginPage() {
           {loading && <Loader2 className="animate-spin" />} Sign in
         </Button>
       </form>
-      <button
-        type="button"
-        onClick={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASSWORD); }}
-        className="mt-4 w-full rounded-xl border border-dashed bg-gold-soft/40 px-4 py-3 text-left text-sm transition hover:bg-gold-soft"
-      >
-        <span className="font-semibold text-navy">Use demo account</span>
-        <span className="block text-muted-foreground">{DEMO_EMAIL} · {DEMO_PASSWORD}</span>
-      </button>
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to Inkwell? <Link to="/register" className="font-semibold text-navy hover:underline">Create an account</Link>
       </p>

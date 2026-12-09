@@ -1,10 +1,9 @@
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import TextAlign from "@tiptap/extension-text-align";
 import { Placeholder } from "@tiptap/extensions";
 import {
-  AlignCenter, AlignLeft, AlignRight, Bold, Code, Heading1, Heading2, Heading3, Italic, Link2, List, ListOrdered,
-  Minus, Quote, Redo2, RemoveFormatting, Underline, Undo2,
+  Bold, Code, Heading1, Heading2, Heading3, Italic, Link2, List, ListOrdered,
+ Quote, Redo2, RemoveFormatting, Underline, Undo2,
 } from "lucide-react";
 import { useEffect, useReducer, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -15,7 +14,6 @@ export function RichTextEditor({ value, onChange }: { value: string; onChange: (
     immediatelyRender: false,
     extensions: [
       StarterKit.configure({ link: { openOnClick: false } }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: "Start writing your thoughts here..." }),
     ],
     content: value,
@@ -74,11 +72,6 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Btn label="Bullet list" active={editor.isActive("bulletList")} on={() => c().toggleBulletList().run()}><List className={i} /></Btn>
       <Btn label="Numbered list" active={editor.isActive("orderedList")} on={() => c().toggleOrderedList().run()}><ListOrdered className={i} /></Btn>
       <Btn label="Quote" active={editor.isActive("blockquote")} on={() => c().toggleBlockquote().run()}><Quote className={i} /></Btn>
-      <Btn label="Divider" on={() => c().setHorizontalRule().run()}><Minus className={i} /></Btn>
-      {sep}
-      <Btn label="Align left" active={editor.isActive({ textAlign: "left" })} on={() => c().setTextAlign("left").run()}><AlignLeft className={i} /></Btn>
-      <Btn label="Align center" active={editor.isActive({ textAlign: "center" })} on={() => c().setTextAlign("center").run()}><AlignCenter className={i} /></Btn>
-      <Btn label="Align right" active={editor.isActive({ textAlign: "right" })} on={() => c().setTextAlign("right").run()}><AlignRight className={i} /></Btn>
       {sep}
       <Btn label="Clear formatting" on={() => c().unsetAllMarks().clearNodes().run()}><RemoveFormatting className={i} /></Btn>
     </div>

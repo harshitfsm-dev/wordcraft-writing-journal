@@ -1,23 +1,22 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
-import type { Category, Post, User, WritingFeedback } from "@/types";
-import { db } from "@/utils/storage";
+import type { Category, Post, WritingFeedback } from "@/types";
+import { suggestionCache } from "@/utils/suggestionCache";
+import { page, rawPost, signIn, stubApi } from "./apiMock";
 import { exportService } from "@/services/exportService";
 import { exportStamp, htmlToMarkdown, markdownFilename, postToMarkdown, slugify } from "@/utils/markdown";
 
-const USER: User = { id: "u1", name: "Demo Writer", email: "demo@inkwell.app", password: "demo1234", createdAt: "2026-01-05T09:00:00.000Z" };
-const CAT: Category = { id: "c1", userId: "u1", name: "Personal", description: "", color: "gold", createdAt: "2026-01-05T09:00:00.000Z" };
-const FOREIGN_CAT: Category = { ...CAT, id: "c2", userId: "u9", name: "Not mine" };
+const CAT: Category = { id: "1", name: "Personal", description: "", color: "gold", createdAt: "2026-01-05T09:00:00" };
 
 const POST: Post = {
-  id: "p1", userId: "u1", title: "A very good morning", status: "analyzed", feedbackOutdated: false,
-  categoryId: "c1", createdAt: "2026-11-01T08:00:00.000Z", updatedAt: "2026-11-01T09:30:00.000Z",
+  id: "1", title: "A very good morning", status: "analyzed", feedbackOutdated: false, isPublished: true,
+  categoryId: "1", createdAt: "2026-11-01T08:00:00.000Z", updatedAt: "2026-11-01T09:30:00.000Z",
   content: "<h2>Dawn</h2><p>The lake was <strong>calm</strong> and <em>serene</em>.</p><ul><li>coffee</li><li>notes</li></ul>",
 };
-const POST2: Post = { ...POST, id: "p2", title: "A very good morning", status: "draft", categoryId: null, content: "<p>Second entry.</p>" };
+const POST2: Post = { ...POST, id: "2", title: "A very good morning", status: "draft", categoryId: null, content: "<p>Second entry.</p>" };
 
 const FEEDBACK: WritingFeedback = {
-  postId: "p1",
+  postId: "1",
   improvedVersion: { title: "A serene morning", content: "<p>The lake was <mark>serene</mark>.</p>" },
   vocabulary: [{ word: "Serene", partOfSpeech: "Adjective", meaning: "Calm and untroubled.", originalWord: "calm", exampleSentence: "The lake was serene." }],
   sentenceImprovements: [{ original: "I was very happy.", improved: "I felt accomplished.", explanation: "A stronger verb." }],
@@ -26,12 +25,23 @@ const FEEDBACK: WritingFeedback = {
 
 beforeEach(() => {
   localStorage.clear();
-  db.setUsers([USER]);
-  db.setCategories([CAT, FOREIGN_CAT]);
-  db.setPosts([POST, POST2]);
-  db.setFeedback([FEEDBACK]);
-  db.setSession({ userId: "u1" });
+  sessionStorage.clear();
+  signIn();
+  suggestionCache.set("1", FEEDBACK.vocabulary);
+  const analyzed = rawPost({
+    id: 1, aiImprovedTitle: FEEDBACK.improvedVersion.title, aiImprovedDescription: FEEDBACK.improvedVersion.content,
+    improvedSentences: [{ original: "I was very happy.", improved: "I felt accomplished." }], categories: [{ id: 1 }],
+    description: POST.content, createdAt: POST.createdAt, updatedAt: POST.updatedAt,
+  });
+  const draft = rawPost({ id: 2, description: POST2.content, createdAt: POST2.createdAt, updatedAt: POST2.updatedAt });
+  stubApi({
+    "GET /api/categories": [{ id: 1, name: "Personal", description: "", colour: "gold", isActive: true }],
+    "GET /api/posts": page([analyzed, draft]),
+    "GET /api/posts/1": analyzed,
+    "GET /api/posts/2": draft,
+  });
 });
+afterEach(() => vi.unstubAllGlobals());
 
 function blobText(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -150,8 +160,8 @@ describe("exportService", () => {
     expect(await blobText(res.blob)).not.toContain("Writing feedback");
   });
 
-  it("never attaches another user's category to an export", async () => {
-    const res = await exportService.exportPost({ ...POST2, categoryId: "c2" }, { includeFeedback: false });
+  it("falls back to Uncategorized when the category no longer exists", async () => {
+    const res = await exportService.exportPost({ ...POST2, categoryId: "99" }, { includeFeedback: false });
     expect(await blobText(res.blob)).toContain('category: "Uncategorized"');
   });
 });

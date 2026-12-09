@@ -46,7 +46,7 @@ function VocabularyPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-serif text-3xl font-bold">{w.word}</h2>
-                    <p className="text-xs font-medium uppercase tracking-wide text-gold">{w.partOfSpeech}</p>
+                    {w.partOfSpeech && <p className="text-xs font-medium uppercase tracking-wide text-gold">{w.partOfSpeech}</p>}
                   </div>
                   <div className="flex">
                     <Button size="icon" variant="ghost" aria-label="Pronounce" onClick={() => pronounce(w.word)}><Volume2 /></Button>

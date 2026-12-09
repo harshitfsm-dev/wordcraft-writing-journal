@@ -233,7 +233,7 @@ function feedbackMarkdown(fb: WritingFeedback): string {
 
   if (fb.vocabulary?.length) {
     const items = fb.vocabulary.map((v) => {
-      const line = `- **${v.word}** (${v.partOfSpeech}) — ${v.meaning}${v.originalWord ? ` *replaces "${v.originalWord}"*` : ""}`;
+      const line = `- **${v.word}** ${[v.partOfSpeech && `(${v.partOfSpeech})`, v.meaning].filter(Boolean).join(" — ")}${v.originalWord ? ` *replaces "${v.originalWord}"*` : ""}`;
       return v.exampleSentence ? `${line}\n  > ${v.exampleSentence}` : line;
     });
     out.push(["### New words", ...items].join("\n\n"));

@@ -1,33 +1,30 @@
 import type { SavedWord, VocabularySuggestion } from "@/types";
-import { db } from "@/utils/storage";
-import { delay, uid } from "@/utils/text";
-import { buildExamples } from "@/utils/vocabExamples";
-import { authService } from "./authService";
-
+import { api, ApiRequestError, fetchAll } from "./apiClient";
+interface VocabularyResponse { id: number; word: string; meaning: string; description: string | null; sentences: string[]; sourcePostId: number | null; createdAt: string }
 const key = (w: string) => w.trim().toLowerCase();
-
+const toWord = (v: VocabularyResponse): SavedWord => ({ id: String(v.id), word: v.word, meaning: v.meaning, partOfSpeech: "", originalWord: "", examples: v.sentences, sourcePostId: v.sourcePostId === null ? null : String(v.sourcePostId), savedAt: v.createdAt });
+async function listAll(): Promise<VocabularyResponse[]> {
+  return fetchAll<VocabularyResponse>("/api/vocabulary");
+}
 export const vocabularyService = {
   async getSaved(): Promise<SavedWord[]> {
-    await delay(150);
-    const userId = authService.currentUserId();
-    return db.vocab().filter((v) => v.userId === userId).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+    return (await listAll()).map(toWord);
   },
-  async save(v: VocabularySuggestion, sourcePostId: string | null): Promise<SavedWord> {
-    await delay(150);
-    const userId = authService.currentUserId();
-    const all = db.vocab();
-    const existing = all.find((s) => s.userId === userId && key(s.word) === key(v.word));
-    if (existing) return existing;
-    const word: SavedWord = {
-      id: uid(), userId, word: v.word, partOfSpeech: v.partOfSpeech, meaning: v.meaning, originalWord: v.originalWord,
-      examples: buildExamples(v.word, v.partOfSpeech, v.exampleSentence), sourcePostId, savedAt: new Date().toISOString(),
-    };
-    db.setVocab([...all, word]);
-    return word;
+  /** The API writes the meaning and example sentences itself, so only the word and its source post are sent. */
+  async save(v: Pick<VocabularySuggestion, "word">, sourcePostId: string | null = null): Promise<SavedWord> {
+    try {
+      const json = { word: v.word, ...(sourcePostId ? { sourcePostId: Number(sourcePostId) } : {}) };
+      return toWord(await api<VocabularyResponse>("/api/vocabulary", { method: "POST", json }));
+    } catch (e) {
+      if (e instanceof ApiRequestError && e.status === 409) {
+        const existing = (await listAll()).find((x) => key(x.word) === key(v.word));
+        if (existing) return toWord(existing);
+      }
+      throw e;
+    }
   },
   async remove(word: string): Promise<void> {
-    await delay(120);
-    const userId = authService.currentUserId();
-    db.setVocab(db.vocab().filter((s) => !(s.userId === userId && key(s.word) === key(word))));
+    const found = (await listAll()).find((x) => key(x.word) === key(word));
+    if (found) await api<void>(`/api/vocabulary/${found.id}`, { method: "DELETE" });
   },
 };

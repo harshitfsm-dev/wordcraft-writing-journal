@@ -83,10 +83,23 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
     if (!validate(true)) { toast.error("Please fix the highlighted fields."); return; }
     setAnalyzing(true);
     try {
-      const saved = await persist();
-      await m.analyze.mutateAsync(saved.id);
+      const input = { title: title.trim(), content, categoryId: categoryId || null, attachments, isPublished: true };
+      let id: string;
+      if (post) {
+        id = (await m.update.mutateAsync({ id: post.id, patch: input })).id;
+        await m.analyze.mutateAsync(id);
+      } else {
+        // A new post is analyzed by the API as part of saving it.
+        const { post: saved, analysisStatus } = await m.submit.mutateAsync(input);
+        id = saved.id;
+        if (analysisStatus !== "COMPLETED") {
+          toast.error(analysisStatus === "SKIPPED_TOO_LONG" ? "Saved, but this entry is too long to analyze. Shorten it and submit again." : "Saved, but the analysis failed. Submit again to retry.");
+          navigate({ to: "/edit/$id", params: { id }, replace: true });
+          return;
+        }
+      }
       toast.success("Your writing analysis is ready!");
-      navigate({ to: "/feedback/$id", params: { id: saved.id } });
+      navigate({ to: "/feedback/$id", params: { id } });
     } catch (e) {
       toast.error(saveErrorMessage(e));
       setAnalyzing(false);

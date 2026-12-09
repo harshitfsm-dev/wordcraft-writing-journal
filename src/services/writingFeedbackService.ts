@@ -1,31 +1,39 @@
 import type { WritingFeedback } from "@/types";
-import { generateMockFeedback } from "@/data/mockFeedback";
-import { db } from "@/utils/storage";
-import { delay } from "@/utils/text";
-import { postService } from "./postService";
-
-/** Mock service. A backend team can swap generateFeedback for a real API call. */
+import { outdatedPosts, savedFeedback, suggestionCache } from "@/utils/suggestionCache";
+import { api } from "./apiClient";
+import { isAnalyzed, postService, toSuggestions, type PostResponse, type PostSubmissionResponse } from "./postService";
+/** Builds feedback from a post the API has analyzed. Vocabulary comes from suggestions cached in this browser. */
+function toFeedback(r: PostResponse): WritingFeedback {
+  const id = String(r.id);
+  return {
+    postId: id,
+    improvedVersion: { title: r.aiImprovedTitle ?? r.title, content: r.aiImprovedDescription ?? r.description },
+    vocabulary: suggestionCache.get(id),
+    sentenceImprovements: r.improvedSentences.map((s) => ({ original: s.original, improved: s.improved, explanation: "" })),
+    saved: savedFeedback.has(id),
+    createdAt: r.updatedAt,
+  };
+}
 export const writingFeedbackService = {
+  /** Runs the AI analysis again and replaces the saved improved text and sentences. */
   async generateFeedback(postId: string): Promise<WritingFeedback> {
-    const post = await postService.getPostById(postId);
-    await delay(1800);
-    const fb = generateMockFeedback(post.id, post.title, post.content);
-    db.setFeedback([...db.feedback().filter((f) => f.postId !== postId), fb]);
-    await postService.updatePost(postId, { status: "analyzed", feedbackOutdated: false });
-    return fb;
+    const res = await api<PostSubmissionResponse>(`/api/posts/${postId}/analyze`, { method: "POST" });
+    suggestionCache.set(postId, toSuggestions(res.vocabularySuggestions));
+    outdatedPosts.remove(postId);
+    return toFeedback(res.post);
   },
   async getFeedbackByPostId(postId: string): Promise<WritingFeedback | null> {
-    await delay(250);
-    return db.feedback().find((f) => f.postId === postId) ?? null;
+    const r = await api<PostResponse>(`/api/posts/${postId}`);
+    return isAnalyzed(r) ? toFeedback(r) : null;
   },
-  /** Feedback for many entries at once — used by bulk exports. */
+  /** Feedback for many entries at once, used by bulk exports. */
   async getFeedbackByPostIds(postIds: string[]): Promise<WritingFeedback[]> {
-    await delay(150);
     const ids = new Set(postIds);
-    return db.feedback().filter((f) => ids.has(f.postId));
+    const all = await postService.getPosts();
+    const withFeedback = all.filter((p) => ids.has(p.id) && p.status === "analyzed");
+    return Promise.all(withFeedback.map((p) => writingFeedbackService.getFeedbackByPostId(p.id))).then((l) => l.flatMap((f) => (f ? [f] : [])));
   },
   async saveFeedback(postId: string): Promise<void> {
-    await delay(250);
-    db.setFeedback(db.feedback().map((f) => (f.postId === postId ? { ...f, saved: true } : f)));
+    savedFeedback.add(postId);
   },
 };

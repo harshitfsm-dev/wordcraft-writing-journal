@@ -1,69 +1,120 @@
-import type { Post, PostFilters } from "@/types";
-import { db } from "@/utils/storage";
-import { countWords, delay, stripHtml, uid } from "@/utils/text";
-import { authService } from "./authService";
-
-export type PostInput = Pick<Post, "title" | "content" | "categoryId"> & { attachments?: Post["attachments"] };
-
-export function filterPosts(posts: Post[], f: PostFilters): Post[] {
-  let out = [...posts];
-  const q = f.search?.trim().toLowerCase();
-  if (q) out = out.filter((p) => p.title.toLowerCase().includes(q) || stripHtml(p.content).toLowerCase().includes(q));
-  if (f.categoryId && f.categoryId !== "all") out = out.filter((p) => (f.categoryId === "none" ? !p.categoryId : p.categoryId === f.categoryId));
-  if (f.from) out = out.filter((p) => p.createdAt.slice(0, 10) >= f.from!);
-  if (f.to) out = out.filter((p) => p.createdAt.slice(0, 10) <= f.to!);
-  const sort = f.sort ?? "newest";
-  out.sort((a, b) => {
-    if (sort === "oldest") return a.createdAt.localeCompare(b.createdAt);
-    if (sort === "updated") return b.updatedAt.localeCompare(a.updatedAt);
-    if (sort === "words") return countWords(b.content) - countWords(a.content);
-    return b.createdAt.localeCompare(a.createdAt);
-  });
-  return out;
+import type { Post, PostAttachment, PostFilters, VocabularySuggestion } from "@/types";
+import { outdatedPosts, savedFeedback, suggestionCache } from "@/utils/suggestionCache";
+import { api, fetchAll } from "./apiClient";
+export type PostInput = Pick<Post, "title" | "content" | "categoryId"> & { attachments?: Post["attachments"]; isPublished?: boolean };
+export type AnalysisStatus = "COMPLETED" | "SKIPPED_TOO_LONG" | "FAILED";
+export interface SentenceImprovementResponse { original: string; improved: string }
+export interface MediaResponse { id: number; fileName: string; contentType: string; fileSize: number; url: string }
+export interface PostResponse {
+  id: number;
+  title: string;
+  description: string;
+  aiImprovedTitle: string | null;
+  aiImprovedDescription: string | null;
+  isPublished: boolean;
+  categories: { id: number }[];
+  media: MediaResponse[];
+  improvedSentences: SentenceImprovementResponse[];
+  createdAt: string;
+  updatedAt: string;
 }
-
+export interface PostSubmissionResponse {
+  post: PostResponse;
+  analysisStatus: AnalysisStatus;
+  vocabularySuggestions: { actualWord: string; suggestedWord: string }[];
+}
+export const isAnalyzed = (r: PostResponse) => !!(r.aiImprovedTitle || r.aiImprovedDescription);
+const toAttachment = (m: MediaResponse): PostAttachment => ({ id: String(m.id), name: m.fileName, type: m.contentType, size: m.fileSize, dataUrl: m.url });
+/** The API stores several categories per post; the app shows the first one. */
+export const toPost = (r: PostResponse): Post => ({
+  id: String(r.id),
+  title: r.title,
+  content: r.description,
+  categoryId: r.categories[0] ? String(r.categories[0].id) : null,
+  attachments: r.media.map(toAttachment),
+  isPublished: r.isPublished,
+  status: isAnalyzed(r) ? "analyzed" : "draft",
+  feedbackOutdated: isAnalyzed(r) && outdatedPosts.has(String(r.id)),
+  createdAt: r.createdAt,
+  updatedAt: r.updatedAt,
+});
+export const toSuggestions = (s: PostSubmissionResponse["vocabularySuggestions"]): VocabularySuggestion[] =>
+  s.map((v) => ({ word: v.suggestedWord, originalWord: v.actualWord, partOfSpeech: "", meaning: "", exampleSentence: "" }));
+const SORTS = {
+  newest: { sort: "createdAt", order: "desc" },
+  oldest: { sort: "createdAt", order: "asc" },
+  updated: { sort: "updatedAt", order: "desc" },
+  words: { sort: "wordCount", order: "desc" },
+} as const;
+/** Turns the page's filters into the API's query parameters. "none" (no category) has no API form. */
+export function postQuery(f: PostFilters) {
+  const q = f.search?.trim();
+  return {
+    q: q || undefined,
+    categoryId: f.categoryId && f.categoryId !== "all" && f.categoryId !== "none" ? [f.categoryId] : undefined,
+    createdFrom: f.from || undefined,
+    createdTo: f.to || undefined,
+    ...SORTS[f.sort ?? "newest"],
+  };
+}
+const body = (i: Pick<Post, "title" | "content" | "categoryId" | "isPublished">) => ({
+  title: i.title,
+  description: i.content,
+  categoryIds: i.categoryId ? [Number(i.categoryId)] : [],
+  isPublished: i.isPublished,
+});
+async function uploadFiles(postId: string, attachments: PostAttachment[]) {
+  const files = attachments.flatMap((a) => (a.file ? [a.file] : []));
+  if (!files.length) return;
+  const form = new FormData();
+  files.forEach((f) => form.append("files", f));
+  await api<MediaResponse[]>(`/api/posts/${postId}/media`, { method: "POST", form });
+}
 export const postService = {
   async getPosts(): Promise<Post[]> {
-    await delay(200);
-    const userId = authService.currentUserId();
-    return db.posts().filter((p) => p.userId === userId);
+    return (await fetchAll<PostResponse>("/api/posts")).map(toPost);
   },
+  /** Search, category, date range and sort are applied by the API. */
   async getPostsByFilters(f: PostFilters): Promise<Post[]> {
-    return filterPosts(await postService.getPosts(), f);
+    const posts = (await fetchAll<PostResponse>("/api/posts", postQuery(f))).map(toPost);
+    return f.categoryId === "none" ? posts.filter((p) => !p.categoryId) : posts;
   },
   async getPostById(id: string): Promise<Post> {
-    await delay(200);
-    const p = db.posts().find((x) => x.id === id && x.userId === authService.currentUserId());
-    if (!p) throw new Error("Post not found");
-    return p;
+    return toPost(await api<PostResponse>(`/api/posts/${id}`));
+  },
+  /** Saves the post. The API also runs the AI analysis on every new post and reports how it went. */
+  async submitPost(input: PostInput): Promise<{ post: Post; analysisStatus: AnalysisStatus }> {
+    const res = await api<PostSubmissionResponse>("/api/posts", { method: "POST", json: body({ ...input, isPublished: input.isPublished ?? false }) });
+    const id = String(res.post.id);
+    if (res.analysisStatus === "COMPLETED") suggestionCache.set(id, toSuggestions(res.vocabularySuggestions));
+    if (input.attachments?.some((a) => a.file)) {
+      await uploadFiles(id, input.attachments);
+      return { post: await postService.getPostById(id), analysisStatus: res.analysisStatus };
+    }
+    return { post: toPost(res.post), analysisStatus: res.analysisStatus };
   },
   async createPost(input: PostInput): Promise<Post> {
-    await delay(300);
-    const now = new Date().toISOString();
-    const post: Post = { ...input, attachments: input.attachments ?? [], id: uid(), userId: authService.currentUserId(), status: "draft", feedbackOutdated: false, createdAt: now, updatedAt: now };
-    db.setPosts([post, ...db.posts()]);
-    return post;
+    return (await postService.submitPost(input)).post;
   },
+  /** The API replaces the whole post on update, so the current values are read first and merged. */
   async updatePost(id: string, patch: Partial<Post>): Promise<Post> {
-    await delay(300);
-    const all = db.posts();
-    const i = all.findIndex((p) => p.id === id);
-    const prev = all[i];
-    if (!prev) throw new Error("Post not found");
-    const contentChanged = (patch.content !== undefined && patch.content !== prev.content) || (patch.title !== undefined && patch.title !== prev.title);
-    const next: Post = {
-      ...prev,
-      ...patch,
-      feedbackOutdated: patch.feedbackOutdated ?? (prev.status === "analyzed" && contentChanged ? true : prev.feedbackOutdated),
-      updatedAt: new Date().toISOString(),
-    };
-    all[i] = next;
-    db.setPosts(all);
-    return next;
+    const prevRes = await api<PostResponse>(`/api/posts/${id}`);
+    const prev = toPost(prevRes);
+    const next = { title: patch.title ?? prev.title, content: patch.content ?? prev.content, categoryId: patch.categoryId !== undefined ? patch.categoryId : prev.categoryId, isPublished: patch.isPublished ?? prev.isPublished };
+    await api<PostResponse>(`/api/posts/${id}`, { method: "PUT", json: body(next) });
+    if (patch.attachments) {
+      const keep = new Set(patch.attachments.filter((a) => !a.file).map((a) => a.id));
+      for (const m of prevRes.media) if (!keep.has(String(m.id))) await api<void>(`/api/posts/${id}/media/${m.id}`, { method: "DELETE" });
+      await uploadFiles(id, patch.attachments);
+    }
+    // The API does not record that feedback is stale, so remember it in this browser.
+    if (prev.status === "analyzed" && (next.title !== prev.title || next.content !== prev.content)) outdatedPosts.add(id);
+    return postService.getPostById(id);
   },
   async deletePost(id: string): Promise<void> {
-    await delay(250);
-    db.setPosts(db.posts().filter((p) => p.id !== id));
-    db.setFeedback(db.feedback().filter((f) => f.postId !== id));
+    await api<void>(`/api/posts/${id}`, { method: "DELETE" });
+    outdatedPosts.remove(id);
+    savedFeedback.remove(id);
+    suggestionCache.remove(id);
   },
 };
