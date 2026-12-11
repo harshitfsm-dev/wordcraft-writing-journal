@@ -64,11 +64,13 @@ const body = (i: Pick<Post, "title" | "content" | "categoryId" | "isPublished">)
   isPublished: i.isPublished,
 });
 async function uploadFiles(postId: string, attachments: PostAttachment[]) {
-  const files = attachments.flatMap((a) => (a.file ? [a.file] : []));
-  if (!files.length) return;
-  const form = new FormData();
-  files.forEach((f) => form.append("files", f));
-  await api<MediaResponse[]>(`/api/posts/${postId}/media`, { method: "POST", form });
+  // One request per file: together they could pass the server's limit on the size of a request.
+  for (const { file } of attachments) {
+    if (!file) continue;
+    const form = new FormData();
+    form.append("files", file);
+    await api<MediaResponse[]>(`/api/posts/${postId}/media`, { method: "POST", form });
+  }
 }
 export const postService = {
   async getPosts(): Promise<Post[]> {
