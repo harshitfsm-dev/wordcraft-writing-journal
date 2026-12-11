@@ -12,4 +12,4 @@
 - [x] Add `VITE_API_BASE_URL`, a dev proxy for `/api`, and a shared API client with bearer-token auth.
 - [x] Replace the localStorage mock services (auth, categories, posts, feedback, vocabulary, attachments) with API calls.
 - [x] Use refresh-cookie sessions, server-side post filters, per-user categories and vocabulary (with source post).
-- [ ] Remaining backend gaps: current-user endpoint, stored vocabulary suggestions, richer AI output, create-without-analysis.
+- [ ] Remaining backend gaps: current-user endpoint, stored vocabulary suggestions, richer AI output.

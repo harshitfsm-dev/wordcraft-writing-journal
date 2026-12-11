@@ -57,7 +57,7 @@ export function Sidebar({ collapsed = false, onToggle, onNavigate }: { collapsed
           <LogOut className="h-[18px] w-[18px]" /> {!collapsed && "Logout"}
         </button>
         <div className={cn("mt-3 flex items-center gap-3 rounded-lg bg-sidebar-accent p-2.5", collapsed && "justify-center")}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-gold-foreground">{initials}</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-gold-foreground">{initials}</span>
           {!collapsed && (
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">{user?.name}</p>

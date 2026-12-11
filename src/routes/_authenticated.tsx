@@ -25,7 +25,7 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen">
-      <aside className={cn("sticky top-0 hidden h-screen shrink-0 transition-[width] duration-300 lg:block", collapsed ? "w-20" : "w-64")}>
+      <aside className={cn("sticky top-0 hidden h-screen shrink-0 lg:block", collapsed ? "w-20" : "w-64")}>
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       </aside>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

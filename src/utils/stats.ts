@@ -1,7 +1,8 @@
 import type { Post } from "@/types";
 import { countWords } from "./text";
 
-const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** The date as yyyy-MM-dd in the local time zone (toISOString would give the UTC date). */
+export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Consecutive days (ending today, or yesterday) with at least one post. */
 export function writingStreak(posts: Post[], now = new Date()): number {

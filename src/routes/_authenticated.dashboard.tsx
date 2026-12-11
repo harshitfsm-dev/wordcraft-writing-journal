@@ -2,11 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, FileText, Flame, Folder, PenLine, Quote, Type } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
 import { useCategories, usePosts } from "@/hooks/useData";
 import { CategoryBadge, EmptyState, Spinner } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { countWords, excerpt, formatDate, greeting } from "@/utils/text";
+import { countWords, excerpt, formatDate } from "@/utils/text";
 import { wordsPerDay, writingStreak } from "@/utils/stats";
 import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,6 @@ const QUOTES = [
 ];
 
 function Dashboard() {
-  const { user } = useAuth();
   const posts = usePosts();
   const cats = useCategories();
   const [range, setRange] = useState<7 | 30>(7);
@@ -45,18 +43,18 @@ function Dashboard() {
   const catMap = new Map((cats.data ?? []).map((c) => [c.id, c]));
 
   const cards = [
-    { label: "Total Posts", value: stats.total, icon: FileText },
-    { label: "Words Written", value: stats.words.toLocaleString(), icon: Type },
+    { label: "Total posts", value: stats.total, icon: FileText },
+    { label: "Words written", value: stats.words.toLocaleString(), icon: Type },
     { label: "Categories", value: cats.data?.length ?? 0, icon: Folder },
-    { label: "Writing Streak", value: `${stats.streak} day${stats.streak === 1 ? "" : "s"}`, icon: Flame, gold: true },
+    { label: "Writing streak", value: `${stats.streak} day${stats.streak === 1 ? "" : "s"}`, icon: Flame, gold: true },
   ];
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">{greeting()}, {user?.name.split(" ")[0]}</h1>
-          <p className="mt-1.5 text-muted-foreground">Every word you write makes you a better writer.</p>
+          <h1 className="text-3xl font-semibold">Dashboard</h1>
+          <p className="mt-1.5 text-muted-foreground">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <Button variant="gold" size="lg" asChild><Link to="/new"><PenLine /> Write a new entry</Link></Button>
       </div>
@@ -68,7 +66,7 @@ function Dashboard() {
               <span className="text-sm text-muted-foreground">{label}</span>
               <span className={cn("rounded-lg p-2", gold ? "bg-gold text-gold-foreground" : "bg-secondary text-navy")}><Icon className="h-4 w-4" /></span>
             </div>
-            <p className="mt-3 text-2xl font-bold text-navy sm:text-3xl">{value}</p>
+            <p className="mt-3 text-2xl font-semibold text-navy sm:text-3xl">{value}</p>
           </div>
         ))}
       </div>

@@ -146,6 +146,22 @@ describe("posts and feedback", () => {
     expect(fb?.vocabulary).toEqual([{ word: "elated", originalWord: "happy", partOfSpeech: "", meaning: "", exampleSentence: "" }]);
     expect(fb?.improvedVersion).toEqual({ title: "Better", content: "<p>Better text</p>" });
   });
+  it("saves a draft without asking for analysis", async () => {
+    const { calls } = stubApi({ "POST /api/posts": { status: 201, body: { post: rawPost(), analysisStatus: "NOT_REQUESTED", vocabularySuggestions: [] } } });
+    const res = await postService.submitPost({ title: "T", content: "", categoryId: null }, { analyze: false });
+    expect(calls[0]?.query.get("analyze")).toBe("false");
+    expect(res.post.status).toBe("draft");
+  });
+  it("keeps the new post when its files fail to upload, so a retry cannot duplicate it", async () => {
+    stubApi({
+      "POST /api/posts": { status: 201, body: { post: rawPost(), analysisStatus: "COMPLETED", vocabularySuggestions: [] } },
+      "POST /api/posts/1/media": { status: 415, body: { message: "Unsupported file" } },
+    });
+    const file = new File(["x"], "a.png", { type: "image/png" });
+    const res = await postService.submitPost({ title: "T", content: "<p>x</p>", categoryId: null, attachments: [{ id: "a", name: "a.png", type: "image/png", size: 1, dataUrl: "", file }] });
+    expect(res.post.id).toBe("1");
+    expect(res.attachmentError).toBe("Unsupported file");
+  });
   it("has no feedback for a post that was never analyzed", async () => {
     stubApi({ "GET /api/posts/1": rawPost() });
     expect(await writingFeedbackService.getFeedbackByPostId("1")).toBeNull();

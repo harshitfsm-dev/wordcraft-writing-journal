@@ -35,7 +35,8 @@ export function useCategoryMutations() {
 export function usePostMutations() {
   const inv = useInvalidate("posts", "post", "feedback");
   return {
-    create: useMutation({ mutationFn: (i: PostInput) => postService.createPost(i), onSuccess: inv }),
+    /** Saves a new draft without asking for AI analysis. */
+    create: useMutation({ mutationFn: (i: PostInput) => postService.submitPost(i, { analyze: false }), onSuccess: inv }),
     submit: useMutation({ mutationFn: (i: PostInput) => postService.submitPost(i), onSuccess: inv }),
     update: useMutation({ mutationFn: ({ id, patch }: { id: string; patch: Partial<Post> }) => postService.updatePost(id, patch), onSuccess: inv }),
     remove: useMutation({ mutationFn: (id: string) => postService.deletePost(id), onSuccess: inv }),

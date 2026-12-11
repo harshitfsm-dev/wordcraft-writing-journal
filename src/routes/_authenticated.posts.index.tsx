@@ -1,3 +1,4 @@
+import { dayKey } from "@/utils/stats";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -22,7 +23,6 @@ export const Route = createFileRoute("/_authenticated/posts/")({
 });
 
 const PAGE = 6;
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 function PostsPage() {
   const search = Route.useSearch();
@@ -55,8 +55,8 @@ function PostsPage() {
     const start = new Date(now);
     if (kind === "month") start.setDate(1);
     else start.setDate(now.getDate() - Number(kind) + 1);
-    setFrom(iso(start));
-    setTo(iso(now));
+    setFrom(dayKey(start));
+    setTo(dayKey(now));
   }
   function clear() { setQ(""); setCategory("all"); setFrom(""); setTo(""); setSort("newest"); }
 

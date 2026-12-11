@@ -53,10 +53,9 @@ function FeedbackPage() {
         </div>
       </div>
 
-      <header className="relative overflow-hidden rounded-3xl bg-navy px-8 py-12 sm:px-12">
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
-        <p className="flex items-center gap-2 text-sm font-medium text-gold"><Sparkles className="h-4 w-4" /> Your personal writing coach</p>
-        <h1 className="mt-3 font-serif text-4xl font-bold !text-navy-foreground sm:text-5xl">Your writing, improved.</h1>
+      <header className="relative overflow-hidden rounded-2xl bg-navy px-8 py-12 sm:px-12">
+        <p className="text-sm font-medium text-gold">Writing feedback</p>
+        <h1 className="mt-3 font-serif text-4xl font-semibold !text-navy-foreground sm:text-5xl">Your writing, improved.</h1>
         <p className="mt-3 max-w-xl text-sidebar-foreground">Explore new ways to express your thoughts and become a stronger writer.</p>
         <div className="mt-6 flex flex-wrap gap-6 text-sm text-navy-foreground">
           <span><b className="text-2xl text-gold">{f.vocabulary.length}</b> new words</span>
@@ -94,13 +93,13 @@ function FeedbackPage() {
             {view === "improved" ? (
               <>
                 {f.improvedVersion.title !== p.title && <p className="mb-1 text-sm text-muted-foreground line-through">{p.title}</p>}
-                <h3 className="mb-6 font-serif text-3xl font-bold">{f.improvedVersion.title}</h3>
+                <h2 className="mb-6 font-serif text-3xl font-semibold">{f.improvedVersion.title}</h2>
                 <div className="prose-ink" dangerouslySetInnerHTML={{ __html: f.improvedVersion.content }} />
                 <p className="mt-6 text-xs text-muted-foreground"><span className="mark-gold">Highlighted</span> words are upgrades to your original text.</p>
               </>
             ) : (
               <>
-                <h3 className="mb-6 font-serif text-3xl font-bold">{p.title}</h3>
+                <h2 className="mb-6 font-serif text-3xl font-semibold">{p.title}</h2>
                 <div className="prose-ink" dangerouslySetInnerHTML={{ __html: p.content }} />
               </>
             )}
