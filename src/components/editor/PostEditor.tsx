@@ -49,7 +49,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
     return post ? { post: await m.update.mutateAsync({ id: post.id, patch: input }) } : m.create.mutateAsync(input);
   }
 
-  const reportAttachmentError = (message: string) => toast.error(`Entry saved, but the files were not attached. ${message}`);
+  const reportAttachmentError = (message: string) => toast.error(`Entry saved, but not all files were attached. ${message}`);
 
   async function addAttachments(files: FileList | null) {
     const selected: File[] = [];

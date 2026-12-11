@@ -162,6 +162,17 @@ describe("posts and feedback", () => {
     expect(res.post.id).toBe("1");
     expect(res.attachmentError).toBe("Unsupported file");
   });
+  it("uploads each file in its own request", async () => {
+    const { calls } = stubApi({
+      "POST /api/posts": { status: 201, body: { post: rawPost(), analysisStatus: "NOT_REQUESTED", vocabularySuggestions: [] } },
+      "POST /api/posts/1/media": { status: 201, body: [] },
+      "GET /api/posts/1": rawPost(),
+    });
+    const attachments = ["a.png", "b.png"].map((name) => ({ id: name, name, type: "image/png", size: 1, dataUrl: "", file: new File(["x"], name) }));
+    await postService.submitPost({ title: "T", content: "", categoryId: null, attachments }, { analyze: false });
+    const uploads = calls.filter((c) => c.path === "/api/posts/1/media");
+    expect(uploads.map((c) => (c.body as FormData).getAll("files").length)).toEqual([1, 1]);
+  });
   it("has no feedback for a post that was never analyzed", async () => {
     stubApi({ "GET /api/posts/1": rawPost() });
     expect(await writingFeedbackService.getFeedbackByPostId("1")).toBeNull();
