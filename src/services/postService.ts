@@ -2,7 +2,7 @@ import type { Post, PostAttachment, PostFilters, VocabularySuggestion } from "@/
 import { outdatedPosts, savedFeedback, suggestionCache } from "@/utils/suggestionCache";
 import { api, fetchAll } from "./apiClient";
 export type PostInput = Pick<Post, "title" | "content" | "categoryId"> & { attachments?: Post["attachments"]; isPublished?: boolean };
-export type AnalysisStatus = "COMPLETED" | "SKIPPED_TOO_LONG" | "FAILED";
+export type AnalysisStatus = "COMPLETED" | "SKIPPED_TOO_LONG" | "NOT_REQUESTED" | "FAILED";
 export interface SentenceImprovementResponse { original: string; improved: string }
 export interface MediaResponse { id: number; fileName: string; contentType: string; fileSize: number; url: string }
 export interface PostResponse {
@@ -82,19 +82,23 @@ export const postService = {
   async getPostById(id: string): Promise<Post> {
     return toPost(await api<PostResponse>(`/api/posts/${id}`));
   },
-  /** Saves the post. The API also runs the AI analysis on every new post and reports how it went. */
-  async submitPost(input: PostInput): Promise<{ post: Post; analysisStatus: AnalysisStatus }> {
-    const res = await api<PostSubmissionResponse>("/api/posts", { method: "POST", json: body({ ...input, isPublished: input.isPublished ?? false }) });
+  /**
+   * Saves a new post. The API runs the AI analysis unless `analyze` is false. The post exists once
+   * this resolves, so a failed file upload is returned as `attachmentError` instead of thrown:
+   * retrying the whole save would create the post a second time.
+   */
+  async submitPost(input: PostInput, { analyze = true }: { analyze?: boolean } = {}): Promise<{ post: Post; analysisStatus: AnalysisStatus; attachmentError?: string }> {
+    const res = await api<PostSubmissionResponse>("/api/posts", { method: "POST", query: { analyze: analyze ? undefined : false }, json: body({ ...input, isPublished: input.isPublished ?? false }) });
     const id = String(res.post.id);
-    if (res.analysisStatus === "COMPLETED") suggestionCache.set(id, toSuggestions(res.vocabularySuggestions));
-    if (input.attachments?.some((a) => a.file)) {
+    const { analysisStatus } = res;
+    if (analysisStatus === "COMPLETED") suggestionCache.set(id, toSuggestions(res.vocabularySuggestions));
+    if (!input.attachments?.some((a) => a.file)) return { post: toPost(res.post), analysisStatus };
+    try {
       await uploadFiles(id, input.attachments);
-      return { post: await postService.getPostById(id), analysisStatus: res.analysisStatus };
+      return { post: await postService.getPostById(id), analysisStatus };
+    } catch (e) {
+      return { post: toPost(res.post), analysisStatus, attachmentError: e instanceof Error ? e.message : "The files could not be uploaded." };
     }
-    return { post: toPost(res.post), analysisStatus: res.analysisStatus };
-  },
-  async createPost(input: PostInput): Promise<Post> {
-    return (await postService.submitPost(input)).post;
   },
   /** The API replaces the whole post on update, so the current values are read first and merged. */
   async updatePost(id: string, patch: Partial<Post>): Promise<Post> {

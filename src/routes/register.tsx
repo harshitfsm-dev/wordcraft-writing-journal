@@ -27,7 +27,7 @@ const schema = z
   .object({
     name: z.string().trim().min(2, "Please enter your full name."),
     email: z.string().trim().email("Please enter a valid email."),
-    password: z.string().min(6, "Password must be at least 6 characters."),
+    password: z.string().min(8, "Password must be at least 8 characters.").max(72, "Password must be at most 72 characters."),
     confirm: z.string(),
   })
   .refine((v) => v.password === v.confirm, { message: "Passwords do not match.", path: ["confirm"] });
@@ -74,7 +74,7 @@ function RegisterPage() {
       <form onSubmit={submit} className="mt-8 space-y-4">
         {field("name", "Full name", "text", "Jane Austen")}
         {field("email", "Email", "email", "you@example.com")}
-        {field("password", "Password", "password", "At least 6 characters")}
+        {field("password", "Password", "password", "At least 8 characters")}
         {field("confirm", "Confirm password", "password", "Repeat your password")}
         {errors["form"] && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{errors["form"]}</p>}
         <Button type="submit" variant="gold" size="lg" className="w-full" disabled={loading}>

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CategoryBadge } from "@/components/common";
-import { readPostAttachment } from "@/utils/postAttachments";
+import { ACCEPTED_ATTACHMENTS, attachmentProblem, readPostAttachment } from "@/utils/postAttachments";
 import { countWords, readingTime, stripHtml } from "@/utils/text";
 
 const NEW_CAT = "__new__";
@@ -44,13 +44,20 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
     return Object.keys(e).length === 0;
   }
 
-  async function persist(): Promise<Post> {
+  async function persist(): Promise<{ post: Post; attachmentError?: string }> {
     const input = { title: title.trim(), content, categoryId: categoryId || null, attachments };
-    return post ? m.update.mutateAsync({ id: post.id, patch: input }) : m.create.mutateAsync(input);
+    return post ? { post: await m.update.mutateAsync({ id: post.id, patch: input }) } : m.create.mutateAsync(input);
   }
 
+  const reportAttachmentError = (message: string) => toast.error(`Entry saved, but the files were not attached. ${message}`);
+
   async function addAttachments(files: FileList | null) {
-    const selected = Array.from(files ?? []);
+    const selected: File[] = [];
+    for (const file of Array.from(files ?? [])) {
+      const problem = attachmentProblem(file, attachments.length + selected.length);
+      if (problem) toast.error(problem);
+      else selected.push(file);
+    }
     if (!selected.length) return;
     setReadingAttachments(true);
     try {
@@ -73,8 +80,9 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
   async function saveDraft() {
     if (!validate(false)) return;
     try {
-      const saved = await persist();
-      toast.success("Draft saved");
+      const { post: saved, attachmentError } = await persist();
+      if (attachmentError) reportAttachmentError(attachmentError);
+      else toast.success("Draft saved");
       if (!post) navigate({ to: "/edit/$id", params: { id: saved.id }, replace: true });
     } catch (e) { toast.error(saveErrorMessage(e)); }
   }
@@ -90,8 +98,9 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
         await m.analyze.mutateAsync(id);
       } else {
         // A new post is analyzed by the API as part of saving it.
-        const { post: saved, analysisStatus } = await m.submit.mutateAsync(input);
+        const { post: saved, analysisStatus, attachmentError } = await m.submit.mutateAsync(input);
         id = saved.id;
+        if (attachmentError) reportAttachmentError(attachmentError);
         if (analysisStatus !== "COMPLETED") {
           toast.error(analysisStatus === "SKIPPED_TOO_LONG" ? "Saved, but this entry is too long to analyze. Shorten it and submit again." : "Saved, but the analysis failed. Submit again to retry.");
           navigate({ to: "/edit/$id", params: { id }, replace: true });
@@ -158,6 +167,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
             ref={attachmentInput}
             type="file"
             multiple
+          accept={ACCEPTED_ATTACHMENTS}
             className="sr-only"
             aria-label="Choose images or files"
             onChange={(event) => { void addAttachments(event.currentTarget.files); event.currentTarget.value = ""; }}

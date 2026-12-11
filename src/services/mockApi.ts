@@ -162,9 +162,10 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
   if (path === "/api/posts" && method === "POST") {
     const b = json as unknown as PostBody;
     const p: MockPost = { id: db.nextId++, title: b.title, description: b.description, aiImprovedTitle: null, aiImprovedDescription: null, isPublished: !!b.isPublished, categoryIds: b.categoryIds ?? [], media: [], improvedSentences: [], wordCount: words(b.description), createdAt: now(), updatedAt: now() };
-    const suggestions = analyze(p);
+    const skip = q["analyze"] === false;
+    const suggestions = skip ? [] : analyze(p);
     db.posts.push(p);
-    return done({ post: toPostResponse(p), analysisStatus: "COMPLETED", vocabularySuggestions: suggestions });
+    return done({ post: toPostResponse(p), analysisStatus: skip ? "NOT_REQUESTED" : "COMPLETED", vocabularySuggestions: suggestions });
   }
   if ((m = path.match(/^\/api\/posts\/(\d+)\/analyze$/)) && method === "POST") {
     const p = db.posts.find((x) => x.id === Number(m![1])) ?? fail(404, "Post not found.");
