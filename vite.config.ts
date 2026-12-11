@@ -5,17 +5,23 @@ import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
 
+// The GitHub Pages workflow sets this: build a static site served from /wordcraft-writing-journal/.
+const githubPages = process.env["GITHUB_PAGES"] === "true";
+
 export default defineConfig(({ command, mode }) => ({
+  base: githubPages ? "/wordcraft-writing-journal/" : "/",
   plugins: [
     tsConfigPaths(),
     tailwindcss(),
     tanstackStart({
       // Use src/server.ts (our SSR error wrapper) as the server entry.
       server: { entry: "server" },
+      // A static host cannot run a server, so build a single-page app instead.
+      spa: { enabled: githubPages },
     }),
     viteReact(),
     // Nitro produces the production server bundle; it isn't needed in dev.
-    ...(command === "build" ? [nitro()] : []),
+    ...(command === "build" && !githubPages ? [nitro()] : []),
   ],
   server: {
     // The API only accepts cookie-bearing browser requests from the origins in its CORS_ALLOWED_ORIGINS (default includes 3000).
