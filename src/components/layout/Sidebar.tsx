@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookMarked, FileText, Folder, LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, PenLine, Settings, Feather } from "lucide-react";
+import { BookMarked, FileText, Folder, LayoutDashboard, LogOut, Mic, PanelLeftClose, PanelLeftOpen, PenLine, Settings, Feather } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { Logo } from "@/components/common";
@@ -10,6 +10,7 @@ const NAV = [
   { to: "/posts", label: "My Posts", icon: FileText },
   { to: "/categories", label: "Categories", icon: Folder },
   { to: "/vocabulary", label: "My Vocabulary", icon: BookMarked },
+  { to: "/speaking", label: "Speaking Practice", icon: Mic },
   { to: "/new", label: "New Entry", icon: PenLine },
 ] as const;
 

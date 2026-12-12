@@ -6,7 +6,7 @@ import { page, rawPost, signIn, stubApi } from "./apiMock";
 import { exportService } from "@/services/exportService";
 import { exportStamp, htmlToMarkdown, markdownFilename, postToMarkdown, slugify } from "@/utils/markdown";
 
-const CAT: Category = { id: "1", name: "Personal", description: "", color: "gold", createdAt: "2026-01-05T09:00:00" };
+const CAT: Category = { id: "1", name: "Personal", description: "", color: "gold", type: "WRITING", usageCount: 1, createdAt: "2026-01-05T09:00:00" };
 
 const POST: Post = {
   id: "1", title: "A very good morning", status: "analyzed", feedbackOutdated: false, isPublished: true,

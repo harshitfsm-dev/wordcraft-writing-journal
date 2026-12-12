@@ -16,9 +16,14 @@ interface MockPost {
   isPublished: boolean; categoryIds: number[]; media: Media[]; improvedSentences: Sentence[]; wordCount: number;
   createdAt: string; updatedAt: string;
 }
-interface MockCategory { id: number; name: string; description: string | null; colour: string | null; isActive: boolean; createdAt: string }
+interface MockCategory { id: number; name: string; description: string | null; colour: string | null; isActive: boolean; type?: "WRITING" | "SPEAKING"; createdAt: string }
 interface MockWord { id: number; word: string; meaning: string; description: string | null; sentences: string[]; sourcePostId: number | null; createdAt: string }
-interface Db { nextId: number; posts: MockPost[]; categories: MockCategory[]; vocabulary: MockWord[] }
+interface MockSession {
+  id: number; topic: string; hints: string[]; difficulty: string; durationSeconds: number; categoryId: number | null;
+  transcript: string; annotatedTranscript: string; metrics: Record<string, unknown>; analysisStatus: string;
+  feedback: Record<string, unknown> | null; createdAt: string;
+}
+interface Db { nextId: number; posts: MockPost[]; categories: MockCategory[]; vocabulary: MockWord[]; speaking?: MockSession[] }
 type Suggestion = { actualWord: string; suggestedWord: string };
 
 const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -50,6 +55,8 @@ function seed(): Db {
     { id: 1, name: "Daily life", description: "Ordinary days worth remembering", colour: "#D9A62E", isActive: true, createdAt: daysAgo(30) },
     { id: 2, name: "Travel", description: "Places and the walks between them", colour: "#3B82F6", isActive: true, createdAt: daysAgo(30) },
     { id: 3, name: "Reflections", description: "Thinking on paper", colour: "#10B981", isActive: true, createdAt: daysAgo(30) },
+    { id: 4, name: "Cricket", description: "Mostly IPL and Test cricket", colour: "#3E9B74", isActive: true, type: "SPEAKING", createdAt: daysAgo(30) },
+    { id: 5, name: "AI", description: "AI in software and everyday life", colour: "#8A6BBE", isActive: true, type: "SPEAKING", createdAt: daysAgo(30) },
   ];
   const mk = (id: number, title: string, description: string, categoryIds: number[], ago: number, published = false): MockPost => ({
     id, title, description, aiImprovedTitle: null, aiImprovedDescription: null, isPublished: published, categoryIds, media: [],
@@ -102,6 +109,53 @@ function analyze(p: MockPost): Suggestion[] {
   return suggestions;
 }
 
+/** Categories stored before categories had a type were all for writing. */
+const categoryType = (c: MockCategory) => c.type ?? "WRITING";
+function withUsage(db: Db, c: MockCategory) {
+  const usageCount = categoryType(c) === "WRITING"
+    ? db.posts.filter((p) => p.categoryIds.includes(c.id)).length
+    : (db.speaking ?? []).filter((sp) => sp.categoryId === c.id).length;
+  return { ...c, type: categoryType(c), usageCount };
+}
+
+const MOCK_TOPICS = [
+  { topic: "Describe a place that changed the way you think", hints: ["Where it was", "What happened there", "How you're different now"] },
+  { topic: "Is it better to work from home or from an office?", hints: ["Your own experience", "Focus and productivity", "Time with colleagues"] },
+  { topic: "A skill you learned recently and why it mattered", hints: ["How you learned it", "What was hard", "How you use it now"] },
+];
+const MOCK_TOPICS_FOR = (name: string) => [
+  { topic: `How has ${name} changed in the last ten years?`, hints: ["One big change", "Who it helped", "What you'd keep the same"] },
+  { topic: `What would you tell a beginner about ${name}?`, hints: ["Where to start", "A common mistake", "Why it's worth it"] },
+];
+
+/** A canned transcript and feedback, so the speaking pages can be built without the AI. */
+function mockSpeech() {
+  const transcript = "Um, I think that T20 format have changed cricket a lot. Before, people was watching Test matches for five days, but now uh everyone want quick result. So the batsmen are more aggressive and they are hitting more sixes than before.";
+  return {
+    transcript,
+    annotatedTranscript: "Um, I think that T20 format have changed cricket a lot. [pause 2.4s] Before, people was watching Test matches for five days, but now uh everyone want quick result. [pause 3.1s] So the batsmen are more aggressive and they are hitting more sixes than before.",
+    metrics: { wordCount: 42, speakingSeconds: 24.6, wordsPerMinute: 102, pauseCount: 2, longestPauseSeconds: 3.1, fillerCount: 2, fillerWords: [{ word: "um", count: 1 }, { word: "uh", count: 1 }] },
+    analysisStatus: "COMPLETED",
+    feedback: {
+      summary: "You gave a clear opinion and backed it with an example about batting. Work on subject–verb agreement, which slipped several times.",
+      scores: { fluency: 6, grammar: 5, vocabulary: 6, relevance: 8, overall: 6.3 },
+      mistakes: [
+        { type: "SUBJECT_VERB_AGREEMENT", original: "T20 format have changed", corrected: "the T20 format has changed", explanation: "A singular subject takes \"has\", not \"have\"." },
+        { type: "SUBJECT_VERB_AGREEMENT", original: "people was watching", corrected: "people were watching", explanation: "\"People\" is plural, so use \"were\"." },
+        { type: "SUBJECT_VERB_AGREEMENT", original: "everyone want", corrected: "everyone wants", explanation: "\"Everyone\" is singular and takes a verb ending in -s." },
+        { type: "ARTICLE", original: "quick result", corrected: "quick results", explanation: "Use the plural when talking about results in general." },
+      ],
+      repeatedPatterns: [{ mistakeType: "SUBJECT_VERB_AGREEMENT", description: "The verb often doesn't match its subject (have/has, was/were, want/wants).", occurrences: 3 }],
+      tips: [
+        "Before each sentence, notice whether the subject is one thing or many, and pick has/have or was/were to match.",
+        "When you need a moment to think, pause silently instead of saying \"um\" or \"uh\".",
+        "Add one more reason or example before moving on; it will make your answer longer and more convincing.",
+      ],
+      improvedVersion: "I think the T20 format has changed cricket a lot. In the past, people watched Test matches over five days, but now everyone wants quick results. As a result, batsmen are more aggressive and hit far more sixes than before.",
+    },
+  };
+}
+
 const toPostResponse = (p: MockPost) => {
   const { categoryIds, ...rest } = p;
   return { ...rest, categories: categoryIds.map((id) => ({ id })) };
@@ -129,18 +183,29 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
   if (path === "/api/auth/logout") return undefined as T;
 
   // Categories
-  if (path === "/api/categories" && method === "GET") return db.categories as T;
+  if (path === "/api/categories" && method === "GET") {
+    const type = q["type"] ? String(q["type"]) : null;
+    return db.categories.filter((c) => !type || categoryType(c) === type).map((c) => withUsage(db, c)) as T;
+  }
   if (path === "/api/categories" && method === "POST") {
-    const c: MockCategory = { id: db.nextId++, name: String(json?.["name"]), description: (json?.["description"] as string) ?? null, colour: (json?.["colour"] as string) ?? null, isActive: true, createdAt: now() };
+    const type = json?.["type"] === "SPEAKING" ? "SPEAKING" : "WRITING";
+    const name = String(json?.["name"]);
+    if (db.categories.some((c) => categoryType(c) === type && c.name.toLowerCase() === name.toLowerCase())) fail(409, `Category name '${name}' already exists`);
+    const c: MockCategory = { id: db.nextId++, name, description: (json?.["description"] as string) ?? null, colour: (json?.["colour"] as string) ?? null, isActive: true, type, createdAt: now() };
     db.categories.push(c);
-    return done(c);
+    return done(withUsage(db, c));
   }
   if ((m = path.match(/^\/api\/categories\/(\d+)$/))) {
     const id = Number(m[1]), c = db.categories.find((x) => x.id === id) ?? fail(404, "Category not found.");
-    if (method === "PUT") { Object.assign(c, { name: json?.["name"], description: json?.["description"] ?? null, colour: json?.["colour"] ?? null }); return done(c); }
+    if (method === "PUT") {
+      if (json?.["type"] && json["type"] !== categoryType(c)) fail(400, "A category's type cannot be changed");
+      Object.assign(c, { name: json?.["name"], description: json?.["description"] ?? null, colour: json?.["colour"] ?? null });
+      return done(withUsage(db, c));
+    }
     if (method === "DELETE") {
       db.categories = db.categories.filter((x) => x.id !== id);
       db.posts.forEach((p) => { p.categoryIds = p.categoryIds.filter((x) => x !== id); });
+      (db.speaking ?? []).forEach((sp) => { if (sp.categoryId === id) sp.categoryId = null; });
       return done();
     }
   }
@@ -160,7 +225,7 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
     return res as T;
   }
   if (path === "/api/posts" && method === "POST") {
-    const b = json as unknown as PostBody;
+    const b = opts.json as PostBody;
     const p: MockPost = { id: db.nextId++, title: b.title, description: b.description, aiImprovedTitle: null, aiImprovedDescription: null, isPublished: !!b.isPublished, categoryIds: b.categoryIds ?? [], media: [], improvedSentences: [], wordCount: words(b.description), createdAt: now(), updatedAt: now() };
     const skip = q["analyze"] === false;
     const suggestions = skip ? [] : analyze(p);
@@ -191,7 +256,7 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
     const id = Number(m[1]), p = db.posts.find((x) => x.id === id) ?? fail(404, "Post not found.");
     if (method === "GET") return toPostResponse(p) as T;
     if (method === "PUT") {
-      const b = json as unknown as PostBody;
+      const b = opts.json as PostBody;
       Object.assign(p, { title: b.title, description: b.description, categoryIds: b.categoryIds ?? [], isPublished: !!b.isPublished, wordCount: words(b.description), updatedAt: now() });
       return done(toPostResponse(p));
     }
@@ -210,6 +275,53 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
   if ((m = path.match(/^\/api\/vocabulary\/(\d+)$/)) && method === "DELETE") {
     db.vocabulary = db.vocabulary.filter((v) => v.id !== Number(m![1]));
     return done();
+  }
+
+  // Speaking practice
+  const speaking = (db.speaking ??= []);
+  const withCategory = (sp: MockSession) => {
+    const c = db.categories.find((x) => x.id === sp.categoryId);
+    return { ...sp, category: c ? { id: c.id, name: c.name, colour: c.colour } : null };
+  };
+  if (path === "/api/speaking/topics" && method === "POST") {
+    await new Promise((r) => setTimeout(r, 400));
+    const cat = db.categories.find((c) => c.id === Number(json?.["categoryId"]));
+    const avoid = (json?.["avoidTopics"] as string[] | undefined) ?? [];
+    const pool = cat ? MOCK_TOPICS_FOR(cat.name) : MOCK_TOPICS;
+    const t = pool.find((x) => !avoid.includes(x.topic)) ?? pool[0]!;
+    return t as T;
+  }
+  if (path === "/api/speaking/sessions" && method === "POST") {
+    await new Promise((r) => setTimeout(r, 1500));
+    const form = opts.form!;
+    const audio = form.get("audio");
+    if (!(audio instanceof Blob) || audio.size < 2000) fail(422, "Not enough speech to analyze. Speak for at least 15 seconds and 20 words.");
+    const categoryId = form.get("categoryId") ? Number(form.get("categoryId")) : null;
+    const sp: MockSession = {
+      id: db.nextId++, topic: String(form.get("topic")), hints: form.getAll("hints").map(String), difficulty: String(form.get("difficulty")),
+      durationSeconds: Number(form.get("durationSeconds")), categoryId, createdAt: now(), ...mockSpeech(),
+    };
+    speaking.unshift(sp);
+    return done(withCategory(sp));
+  }
+  if (path === "/api/speaking/sessions" && method === "GET") {
+    const cat = q["categoryId"] ? Number(q["categoryId"]) : null;
+    const rows = speaking.filter((sp) => cat === null || sp.categoryId === cat).map((sp) => {
+      const full = withCategory(sp);
+      const fb = sp.feedback as { scores?: { overall?: number } } | null;
+      return {
+        id: sp.id, topic: sp.topic, difficulty: sp.difficulty, durationSeconds: sp.durationSeconds, category: full.category,
+        wordsPerMinute: (sp.metrics as { wordsPerMinute: number }).wordsPerMinute, overallScore: fb?.scores?.overall ?? null,
+        analysisStatus: sp.analysisStatus, createdAt: sp.createdAt,
+      };
+    });
+    return page(rows, q) as T;
+  }
+  if ((m = path.match(/^\/api\/speaking\/sessions\/(\d+)(\/analyze)?$/))) {
+    const id = Number(m[1]), sp = speaking.find((x) => x.id === id) ?? fail(404, `Speaking session ${id} not found`);
+    if (m[2] && method === "POST") { Object.assign(sp, { analysisStatus: "COMPLETED", feedback: mockSpeech().feedback }); return done(withCategory(sp)); }
+    if (method === "GET") return withCategory(sp) as T;
+    if (method === "DELETE") { db.speaking = speaking.filter((x) => x.id !== id); return done(); }
   }
 
   return fail(404, `Mock API has no route for ${method} ${path}.`);

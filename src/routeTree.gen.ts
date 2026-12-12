@@ -22,6 +22,9 @@ import { Route as AuthenticatedEditIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedFeedbackIdRouteImport } from './routes/_authenticated.feedback.$id'
 import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated.posts.index'
 import { Route as AuthenticatedPostsIdRouteImport } from './routes/_authenticated.posts.$id'
+import { Route as AuthenticatedSpeakingIndexRouteImport } from './routes/_authenticated.speaking.index'
+import { Route as AuthenticatedSpeakingIdRouteImport } from './routes/_authenticated.speaking.$id'
+import { Route as AuthenticatedSpeakingHistoryRouteImport } from './routes/_authenticated.speaking.history'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -87,6 +90,23 @@ const AuthenticatedPostsIdRoute = AuthenticatedPostsIdRouteImport.update({
   path: '/posts/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSpeakingIndexRoute =
+  AuthenticatedSpeakingIndexRouteImport.update({
+    id: '/speaking/',
+    path: '/speaking/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSpeakingIdRoute = AuthenticatedSpeakingIdRouteImport.update({
+  id: '/speaking/$id',
+  path: '/speaking/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSpeakingHistoryRoute =
+  AuthenticatedSpeakingHistoryRouteImport.update({
+    id: '/speaking/history',
+    path: '/speaking/history',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,7 +120,10 @@ export interface FileRoutesByFullPath {
   '/edit/$id': typeof AuthenticatedEditIdRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/posts/$id': typeof AuthenticatedPostsIdRoute
+  '/speaking/$id': typeof AuthenticatedSpeakingIdRoute
+  '/speaking/history': typeof AuthenticatedSpeakingHistoryRoute
   '/posts/': typeof AuthenticatedPostsIndexRoute
+  '/speaking/': typeof AuthenticatedSpeakingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -114,7 +137,10 @@ export interface FileRoutesByTo {
   '/edit/$id': typeof AuthenticatedEditIdRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/posts/$id': typeof AuthenticatedPostsIdRoute
+  '/speaking/$id': typeof AuthenticatedSpeakingIdRoute
+  '/speaking/history': typeof AuthenticatedSpeakingHistoryRoute
   '/posts': typeof AuthenticatedPostsIndexRoute
+  '/speaking': typeof AuthenticatedSpeakingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -130,7 +156,10 @@ export interface FileRoutesById {
   '/_authenticated/edit/$id': typeof AuthenticatedEditIdRoute
   '/_authenticated/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/_authenticated/posts/$id': typeof AuthenticatedPostsIdRoute
+  '/_authenticated/speaking/$id': typeof AuthenticatedSpeakingIdRoute
+  '/_authenticated/speaking/history': typeof AuthenticatedSpeakingHistoryRoute
   '/_authenticated/posts/': typeof AuthenticatedPostsIndexRoute
+  '/_authenticated/speaking/': typeof AuthenticatedSpeakingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,7 +175,10 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/feedback/$id'
     | '/posts/$id'
+    | '/speaking/$id'
+    | '/speaking/history'
     | '/posts/'
+    | '/speaking/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -160,7 +192,10 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/feedback/$id'
     | '/posts/$id'
+    | '/speaking/$id'
+    | '/speaking/history'
     | '/posts'
+    | '/speaking'
   id:
     | '__root__'
     | '/'
@@ -175,7 +210,10 @@ export interface FileRouteTypes {
     | '/_authenticated/edit/$id'
     | '/_authenticated/feedback/$id'
     | '/_authenticated/posts/$id'
+    | '/_authenticated/speaking/$id'
+    | '/_authenticated/speaking/history'
     | '/_authenticated/posts/'
+    | '/_authenticated/speaking/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -278,6 +316,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPostsIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/speaking/': {
+      id: '/_authenticated/speaking/'
+      path: '/speaking'
+      fullPath: '/speaking/'
+      preLoaderRoute: typeof AuthenticatedSpeakingIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/speaking/$id': {
+      id: '/_authenticated/speaking/$id'
+      path: '/speaking/$id'
+      fullPath: '/speaking/$id'
+      preLoaderRoute: typeof AuthenticatedSpeakingIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/speaking/history': {
+      id: '/_authenticated/speaking/history'
+      path: '/speaking/history'
+      fullPath: '/speaking/history'
+      preLoaderRoute: typeof AuthenticatedSpeakingHistoryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -290,7 +349,10 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEditIdRoute: typeof AuthenticatedEditIdRoute
   AuthenticatedFeedbackIdRoute: typeof AuthenticatedFeedbackIdRoute
   AuthenticatedPostsIdRoute: typeof AuthenticatedPostsIdRoute
+  AuthenticatedSpeakingIdRoute: typeof AuthenticatedSpeakingIdRoute
+  AuthenticatedSpeakingHistoryRoute: typeof AuthenticatedSpeakingHistoryRoute
   AuthenticatedPostsIndexRoute: typeof AuthenticatedPostsIndexRoute
+  AuthenticatedSpeakingIndexRoute: typeof AuthenticatedSpeakingIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -302,7 +364,10 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEditIdRoute: AuthenticatedEditIdRoute,
   AuthenticatedFeedbackIdRoute: AuthenticatedFeedbackIdRoute,
   AuthenticatedPostsIdRoute: AuthenticatedPostsIdRoute,
+  AuthenticatedSpeakingIdRoute: AuthenticatedSpeakingIdRoute,
+  AuthenticatedSpeakingHistoryRoute: AuthenticatedSpeakingHistoryRoute,
   AuthenticatedPostsIndexRoute: AuthenticatedPostsIndexRoute,
+  AuthenticatedSpeakingIndexRoute: AuthenticatedSpeakingIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
