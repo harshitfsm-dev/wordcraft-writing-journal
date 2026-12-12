@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authService } from "@/services/authService";
 import { categoryService } from "@/services/categoryService";
+import { speakingService } from "@/services/speakingService";
 import { postService } from "@/services/postService";
 import { writingFeedbackService } from "@/services/writingFeedbackService";
 import { session } from "@/utils/session";
@@ -103,7 +104,7 @@ describe("categories", () => {
   beforeEach(signIn);
   it("maps colour to color and keeps the creation date", async () => {
     stubApi({ "GET /api/categories": [{ id: 3, name: "Notes", description: null, colour: "#fff", isActive: true, createdAt: "2026-01-01T00:00:00" }] });
-    expect(await categoryService.getCategories()).toEqual([{ id: "3", name: "Notes", description: "", color: "#fff", createdAt: "2026-01-01T00:00:00" }]);
+    expect(await categoryService.getCategories()).toEqual([{ id: "3", name: "Notes", description: "", color: "#fff", type: "WRITING", usageCount: 0, createdAt: "2026-01-01T00:00:00" }]);
   });
   it("deletes only the category, since the API keeps its posts", async () => {
     const { calls } = stubApi({ "DELETE /api/categories/3": { status: 204 } });
@@ -198,5 +199,47 @@ describe("posts and feedback", () => {
     expect((await postService.getPostById("1")).feedbackOutdated).toBe(true);
     await writingFeedbackService.generateFeedback("1");
     expect((await postService.getPostById("1")).feedbackOutdated).toBe(false);
+  });
+});
+describe("category types", () => {
+  beforeEach(signIn);
+  it("asks for writing categories by default and speaking ones on request", async () => {
+    const { calls } = stubApi({ "GET /api/categories": [{ id: 4, name: "Cricket", description: null, colour: null, isActive: true, type: "SPEAKING", usageCount: 2, createdAt: "2026-01-01T00:00:00" }] });
+    await categoryService.getCategories();
+    const [cricket] = await categoryService.getCategories("SPEAKING");
+    expect(calls.map((c) => c.query.get("type"))).toEqual(["WRITING", "SPEAKING"]);
+    expect(cricket).toMatchObject({ id: "4", type: "SPEAKING", usageCount: 2 });
+  });
+  it("sends the type when creating a category", async () => {
+    const { calls } = stubApi({ "POST /api/categories": { status: 201, body: { id: 9, name: "AI", description: null, colour: "#000", isActive: true, type: "SPEAKING", usageCount: 0, createdAt: "2026-01-01T00:00:00" } } });
+    await categoryService.createCategory({ name: " AI ", description: "", color: "#000", type: "SPEAKING" });
+    expect(calls[0]!.body).toMatchObject({ name: "AI", type: "SPEAKING" });
+  });
+});
+describe("speaking", () => {
+  beforeEach(signIn);
+  const rawSession = {
+    id: 7, topic: "T20 cricket", hints: ["fans"], difficulty: "MEDIUM", durationSeconds: 120,
+    category: { id: 4, name: "Cricket", colour: "#3E9B74" }, transcript: "x", annotatedTranscript: "x",
+    metrics: { wordCount: 40, speakingSeconds: 30, wordsPerMinute: 80, pauseCount: 0, longestPauseSeconds: 0, fillerCount: 0, fillerWords: [] },
+    analysisStatus: "COMPLETED", feedback: null, createdAt: "2026-01-01T00:00:00",
+  };
+  it("sends the category id as a number and the topics to avoid", async () => {
+    const { calls } = stubApi({ "POST /api/speaking/topics": { topic: "T", hints: [] } });
+    await speakingService.generateTopic({ difficulty: "HARD", categoryId: "4", avoidTopics: ["old"] });
+    expect(calls[0]!.body).toEqual({ difficulty: "HARD", categoryId: 4, avoidTopics: ["old"] });
+  });
+  it("uploads the recording as multipart with its fields", async () => {
+    const { calls } = stubApi({ "POST /api/speaking/sessions": { status: 201, body: rawSession } });
+    const s = await speakingService.submitSession({
+      audio: new Blob(["abc"], { type: "audio/webm;codecs=opus" }), topic: "T20 cricket", hints: ["fans", "money"],
+      difficulty: "MEDIUM", durationSeconds: 120, categoryId: "4",
+    });
+    const form = calls[0]!.body as FormData;
+    expect((form.get("audio") as File).name).toBe("recording.webm");
+    expect(form.getAll("hints")).toEqual(["fans", "money"]);
+    expect(form.get("durationSeconds")).toBe("120");
+    expect(form.get("categoryId")).toBe("4");
+    expect(s).toMatchObject({ id: "7", category: { id: "4", name: "Cricket", color: "#3E9B74" } });
   });
 });

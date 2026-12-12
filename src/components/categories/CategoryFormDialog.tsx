@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import type { Category } from "@/types";
+import type { Category, CategoryType } from "@/types";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,12 @@ import { cn } from "@/lib/utils";
 const CATEGORY_COLORS = ["#D9A62E", "#3B6EA8", "#3E9B74", "#C2554D", "#8A6BBE", "#2F8F9D", "#D97B2E", "#101B35"];
 
 export function CategoryFormDialog({
-  open, onOpenChange, category, onSaved,
-}: { open: boolean; onOpenChange: (o: boolean) => void; category?: Category | null; onSaved?: (c: Category) => void }) {
+  open, onOpenChange, category, onSaved, type = "WRITING",
+}: {
+  open: boolean; onOpenChange: (o: boolean) => void; category?: Category | null; onSaved?: (c: Category) => void;
+  /** The type a new category gets. An existing category keeps its own. */
+  type?: CategoryType;
+}) {
   const { create, update } = useCategoryMutations();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -31,12 +35,13 @@ export function CategoryFormDialog({
   }, [open, category]);
 
   const saving = create.isPending || update.isPending;
+  const speaking = (category?.type ?? type) === "SPEAKING";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Category name is required.");
     try {
-      const input = { name, description, color };
+      const input = { name, description, color, type: category?.type ?? type };
       const saved = category ? await update.mutateAsync({ id: category.id, input }) : await create.mutateAsync(input);
       toast.success(category ? "Category updated" : "Category created");
       onSaved?.(saved);
@@ -51,18 +56,21 @@ export function CategoryFormDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{category ? "Edit category" : "New category"}</DialogTitle>
-            <DialogDescription>Group related entries together.</DialogDescription>
+            <DialogTitle>{category ? "Edit category" : speaking ? "New speaking category" : "New category"}</DialogTitle>
+            <DialogDescription>
+              {speaking ? "A subject to practise speaking about. Topics will be generated about it." : "Group related entries together."}
+            </DialogDescription>
           </DialogHeader>
           <div className="my-6 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="cat-name">Category name</Label>
-              <Input id="cat-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Travel" />
+              <Input id="cat-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={speaking ? "e.g. Cricket" : "e.g. Travel"} />
               {error && <p className="text-xs text-destructive">{error}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="cat-desc">Description <span className="text-subtle">(optional)</span></Label>
-              <Textarea id="cat-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What will you write about here?" rows={3} />
+              <Textarea id="cat-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={3}
+                placeholder={speaking ? "Narrow it down for better topics, e.g. \"Mostly IPL and Test cricket\"" : "What will you write about here?"} />
             </div>
             <div className="space-y-1.5">
               <Label>Color</Label>
