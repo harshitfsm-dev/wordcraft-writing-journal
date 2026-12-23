@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 export type RecorderSupport = "supported" | "insecure" | "unsupported";
 
@@ -18,25 +18,23 @@ function pickMimeType(): string | undefined {
 }
 
 /**
- * Records the microphone with MediaRecorder and reports a live input level (0 to 1) for a meter.
+ * Records the microphone with MediaRecorder. `readLevel` gives the input level right now (0 to 1);
+ * the page asks for it on its own clock, so listening never re-renders anything by itself.
  * `requestMic` asks for permission up front, so the countdown starts only once the mic is ready.
  */
 export function useRecorder() {
-  const [level, setLevel] = useState(0);
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
 
   const release = useCallback(() => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
+    analyserRef.current = null;
     void audioCtxRef.current?.close().catch(() => undefined);
     audioCtxRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    setLevel(0);
   }, []);
 
   useEffect(() => release, [release]);
@@ -49,18 +47,21 @@ export function useRecorder() {
     const ctx = new AudioContext();
     audioCtxRef.current = ctx;
     const analyser = ctx.createAnalyser();
-    analyser.fftSize = 512;
+    // About 85 ms of sound, so reading it ten times a second misses very little.
+    analyser.fftSize = 4096;
     ctx.createMediaStreamSource(stream).connect(analyser);
+    analyserRef.current = analyser;
+  }, []);
+
+  const readLevel = useCallback(() => {
+    const analyser = analyserRef.current;
+    if (!analyser) return 0;
     const data = new Uint8Array(analyser.fftSize);
-    const tick = () => {
-      analyser.getByteTimeDomainData(data);
-      let sum = 0;
-      for (const v of data) sum += ((v - 128) / 128) ** 2;
-      // RMS of speech is small; scale it so normal talking fills most of the meter.
-      setLevel(Math.min(1, Math.sqrt(sum / data.length) * 4));
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    tick();
+    analyser.getByteTimeDomainData(data);
+    let sum = 0;
+    for (const v of data) sum += ((v - 128) / 128) ** 2;
+    // RMS of speech is small; scale it so normal talking fills most of the range.
+    return Math.min(1, Math.sqrt(sum / data.length) * 4);
   }, []);
 
   const start = useCallback(() => {
@@ -100,5 +101,5 @@ export function useRecorder() {
     release();
   }, [release]);
 
-  return { level, requestMic, start, stop, cancel };
+  return useMemo(() => ({ readLevel, requestMic, start, stop, cancel }), [readLevel, requestMic, start, stop, cancel]);
 }

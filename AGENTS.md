@@ -9,6 +9,7 @@
 - Query keys live in `src/hooks/useData.ts`; each mutation invalidates only the roots it can change (category changes include posts and feedback because deletion cascades) — avoids refetching unrelated data.
 - Shared browser actions (`copy`, `pronounce`) live in `src/utils/browserActions.ts` and single-entry export in `src/utils/exportActions.ts` — one implementation per action.
 - Post attachments are uploaded to the API as multipart files (`PostAttachment.file` marks one not yet uploaded) and rendered by one shared attachment item, keeping create, edit, and detail views consistent.
+- Speaking practice (`/speaking`) is one stage for the whole session: `setup → countdown → recording → review → uploading`, or `failed`. One main button carries it through, so keyboard focus is never lost. Nothing is sent until the user picks "Get feedback" in review; until then the recording is only in memory. `?again=<session id>` brings a past topic back. `src/utils/speech.ts` holds the voice timeline and the matching of mistakes to the transcript, and `useRecorder.readLevel()` is read on the page's own clock.
 
 ## Theme
 - 60/30/10 rule: near-white page and white cards (60%), deep navy sidebar, phone header and bottom bar (30%), yellow accent (10%). All values are tokens in `src/styles.css`; components use the token classes (`bg-navy`, `text-muted-foreground`, …), never fixed colours. There is no dark theme.
