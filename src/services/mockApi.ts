@@ -324,5 +324,20 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
     if (method === "DELETE") { db.speaking = speaking.filter((x) => x.id !== id); return done(); }
   }
 
+  // Questions about the user's posts (inkwell-gen). Picks the sentence sharing the most words.
+  if (path === "/api/v1/chat" && method === "POST") {
+    await new Promise((r) => setTimeout(r, 900));
+    const terms = String(json?.["question"] ?? "").toLowerCase().match(/[a-z]{4,}/g) ?? [];
+    const best = db.posts
+      .flatMap((p) => (p.description.replace(/<[^>]+>/g, " ").match(/[^.!?]+[.!?]*/g) ?? []).map((s) => ({ p, s: s.trim() })))
+      .map((x) => ({ ...x, hits: terms.filter((t) => x.s.toLowerCase().includes(t)).length }))
+      .sort((x, y) => y.hits - x.hits)[0];
+    if (!best?.hits) return { answer: "I could not find anything about that in the posts.", sources: [] } as T;
+    return {
+      answer: `You wrote: "${best.s}" [post ${best.p.id}]`,
+      sources: [{ post_id: best.p.id, title: best.p.title, file_name: null, score: 1, excerpt: best.p.description.replace(/<[^>]+>/g, " ").trim() }],
+    } as T;
+  }
+
   return fail(404, `Mock API has no route for ${method} ${path}.`);
 }

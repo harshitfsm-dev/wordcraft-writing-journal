@@ -159,3 +159,27 @@ export interface SpeakingSessionSummary {
   analysisStatus: SpeakingAnalysisStatus;
   createdAt: string;
 }
+
+/** A post an answer was taken from. */
+export interface AnswerSource {
+  postId: string;
+  title: string;
+  /** The attached file the excerpt is from; null when it is from the entry itself. */
+  fileName: string | null;
+  excerpt: string;
+}
+
+export interface Answer {
+  /** May contain citations such as "[post 12]"; see `parseAnswer`. */
+  text: string;
+  sources: AnswerSource[];
+}
+
+/** One question on the Ask page and what became of it. */
+export interface ChatTurn {
+  id: string;
+  question: string;
+  askedAt: number;
+  answer: Answer | null;
+  error: string | null;
+}
