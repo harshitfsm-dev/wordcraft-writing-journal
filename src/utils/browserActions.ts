@@ -8,3 +8,8 @@ export function pronounce(word: string) {
   if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(word));
   else toast.info("Pronunciation isn't supported in this browser.");
 }
+
+/** Silences `pronounce`, e.g. before recording, so the microphone doesn't pick it up. */
+export function stopPronouncing() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}

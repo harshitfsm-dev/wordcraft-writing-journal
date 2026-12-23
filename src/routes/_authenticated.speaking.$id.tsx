@@ -1,17 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Clock, Copy, Gauge, Lightbulb, Loader2, MessageSquareQuote, Mic, PauseCircle, Repeat,
-  RefreshCw, SpellCheck, Trash2, Wand2, Waves,
+  ArrowLeft, Clock, Loader2, Mic, PauseCircle, RefreshCw, Repeat, RotateCcw, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { SpeakingFeedback, SpeakingSession } from "@/types";
+import type { SpeakingFeedback, SpeakingMetrics } from "@/types";
 import { useSpeakingMutations, useSpeakingSession } from "@/hooks/useData";
 import { ConfirmDialog, EmptyState, Spinner } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { SectionTitle } from "@/components/feedback/FeedbackSections";
+import { SpeechCoach } from "@/components/speaking/SpeechCoach";
 import { MISTAKE_LABELS, difficultyLabel, durationLabel } from "@/components/speaking/labels";
-import { copy } from "@/utils/browserActions";
 import { formatDate } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -42,7 +40,8 @@ function SpeakingFeedbackPage() {
         <Button variant="ghost" asChild><Link to="/speaking/history"><ArrowLeft /> My sessions</Link></Button>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setDeleting(true)}><Trash2 /> Delete</Button>
-          <Button variant={f ? "gold" : "outline"} asChild><Link to="/speaking"><Mic /> Practise again</Link></Button>
+          <Button variant="outline" asChild><Link to="/speaking"><Mic /> New topic</Link></Button>
+          <Button variant={f ? "gold" : "outline"} asChild><Link to="/speaking" search={{ again: id }}><RotateCcw /> Try this topic again</Link></Button>
         </div>
       </div>
 
@@ -54,13 +53,7 @@ function SpeakingFeedbackPage() {
           <span>{difficultyLabel(s.difficulty)}</span>
           <span>{durationLabel(s.durationSeconds)} timer</span>
         </p>
-        {f && (
-          <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4 text-sidebar-foreground">
-            <span><b className="text-6xl font-extrabold tracking-tight text-gold">{f.scores.overall.toFixed(1)}</b><span className="ml-1 text-sm">/ 10 overall</span></span>
-            <span><b className="text-2xl text-navy-foreground">{f.mistakes.length}</b> grammar {f.mistakes.length === 1 ? "mistake" : "mistakes"}</span>
-            <span><b className="text-2xl text-navy-foreground">{f.repeatedPatterns.length}</b> repeated {f.repeatedPatterns.length === 1 ? "pattern" : "patterns"}</span>
-          </div>
-        )}
+        {f && <Scores f={f} />}
       </header>
 
       {!f && (
@@ -76,16 +69,9 @@ function SpeakingFeedbackPage() {
         </div>
       )}
 
-      <Fluency s={s} />
-      {f && <FeedbackSectionsFor f={f} />}
-
-      <section>
-        <SectionTitle n={f ? 6 : 2} icon={<MessageSquareQuote className="h-5 w-5" />} title="What you said"
-          text="The transcript of your recording. Highlighted marks show where you paused for 2 seconds or more." />
-        <div className="surface px-6 py-6 sm:px-10">
-          <p className="font-serif text-xl leading-relaxed"><AnnotatedTranscript text={s.annotatedTranscript} /></p>
-        </div>
-      </section>
+      <SpeechCoach session={s} />
+      <Delivery m={s.metrics} />
+      {f && <NextTime f={f} />}
 
       <ConfirmDialog
         open={deleting}
@@ -103,36 +89,7 @@ function SpeakingFeedbackPage() {
   );
 }
 
-function Fluency({ s }: { s: SpeakingSession }) {
-  const m = s.metrics;
-  const pace = m.wordsPerMinute < 100 ? "A bit slow" : m.wordsPerMinute > 170 ? "Quite fast" : "Natural pace";
-  return (
-    <section>
-      <SectionTitle n={1} icon={<Waves className="h-5 w-5" />} title="Fluency at a glance"
-        text="Measured from your recording: how fast you spoke, how often you stopped, and the filler sounds you used." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={<Gauge />} label="Words per minute" value={String(m.wordsPerMinute)} note={pace} />
-        <Stat icon={<Clock />} label="Speaking time" value={`${Math.round(m.speakingSeconds)}s`} note={`${m.wordCount} words`} />
-        <Stat icon={<PauseCircle />} label="Long pauses (2s+)" value={String(m.pauseCount)}
-          note={m.pauseCount ? `Longest ${m.longestPauseSeconds.toFixed(1)}s` : "No long pauses"} />
-        <Stat icon={<Repeat />} label="Filler sounds" value={String(m.fillerCount)}
-          note={m.fillerWords.length ? m.fillerWords.slice(0, 3).map((w) => `"${w.word}" ×${w.count}`).join(", ") : "None detected"} />
-      </div>
-    </section>
-  );
-}
-
-function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: string }) {
-  return (
-    <div className="surface p-5">
-      <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground [&_svg]:h-4 [&_svg]:w-4 [&_svg]:text-navy">{icon}{label}</p>
-      <p className="mt-2 text-3xl font-bold">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-    </div>
-  );
-}
-
-function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
+function Scores({ f }: { f: SpeakingFeedback }) {
   const scores = [
     { label: "Fluency", value: f.scores.fluency },
     { label: "Grammar", value: f.scores.grammar },
@@ -140,101 +97,100 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
     { label: "Staying on topic", value: f.scores.relevance },
   ];
   return (
-    <>
-      <section>
-        <SectionTitle n={2} icon={<Gauge className="h-5 w-5" />} title="How you did" text={f.summary} />
-        <div className="surface grid gap-5 p-6 sm:grid-cols-2">
-          {scores.map((sc) => (
-            <div key={sc.label}>
-              <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium">{sc.label}</span><span className="text-muted-foreground">{sc.value} / 10</span></div>
-              <div className="h-2 overflow-hidden rounded-full bg-secondary">
-                <div className={cn("h-full rounded-full", sc.value >= 7 ? "bg-navy" : sc.value >= 4 ? "bg-navy/60" : "bg-destructive")} style={{ width: `${sc.value * 10}%` }} />
-              </div>
-            </div>
-          ))}
+    <div className="mt-8 grid items-center gap-8 md:grid-cols-2 md:gap-12">
+      <div className="max-w-sm">
+        <p><b className="text-7xl font-extrabold tracking-tight text-gold">{f.scores.overall.toFixed(1)}</b><span className="ml-2 text-sidebar-foreground">out of 10</span></p>
+        <p className="mt-3 text-navy-foreground">{f.summary}</p>
+      </div>
+      <dl className="space-y-3">
+        {scores.map((sc) => (
+          <div key={sc.label} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm">
+            <dt className="text-sidebar-foreground">{sc.label}</dt>
+            <dd className="flex items-center gap-3">
+              {/* Ten marks, one per point. */}
+              <span className="flex flex-1 gap-1" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, i) => <span key={i} className={cn("h-2 flex-1 rounded-full", i < Math.round(sc.value) ? "bg-navy-foreground" : "bg-sidebar-border")} />)}
+              </span>
+              <b className="w-5 text-right tabular-nums">{sc.value}</b>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** The pace scale runs from 40 to 230 words a minute; comfortable speech is 100 to 170. */
+const PACE = { min: 40, max: 230, from: 100, to: 170 };
+const onScale = (wpm: number) => ((Math.min(PACE.max, Math.max(PACE.min, wpm)) - PACE.min) / (PACE.max - PACE.min)) * 100;
+
+function Delivery({ m }: { m: SpeakingMetrics }) {
+  const pace = m.wordsPerMinute < PACE.from ? "A bit slow. Aim for the shaded range." : m.wordsPerMinute > PACE.to ? "Quite fast. Aim for the shaded range." : "A comfortable pace to listen to.";
+  return (
+    <section>
+      <h2 className="text-2xl font-bold">How you sounded</h2>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="surface flex flex-col justify-center p-5 sm:p-6">
+          <p><b className="text-4xl font-extrabold tabular-nums">{m.wordsPerMinute}</b> <span className="text-muted-foreground">words a minute</span></p>
+          <div className="relative mt-6 h-3 rounded-full bg-secondary" aria-hidden="true">
+            <span className="absolute inset-y-0 rounded-sm bg-navy/20" style={{ left: `${onScale(PACE.from)}%`, right: `${100 - onScale(PACE.to)}%` }} />
+            <span className="absolute -inset-y-1.5 w-1.5 -translate-x-1/2 rounded-full bg-navy" style={{ left: `${onScale(m.wordsPerMinute)}%` }} />
+          </div>
+          <div className="relative mt-2 h-4 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+            {[PACE.from, PACE.to].map((v) => <span key={v} className="absolute -translate-x-1/2" style={{ left: `${onScale(v)}%` }}>{v}</span>)}
+          </div>
+          <p className="mt-2 text-sm">{pace}</p>
         </div>
-      </section>
+        <ul className="surface divide-y px-5 sm:px-6">
+          <Fact icon={<Clock />} label="Speaking time" value={`${Math.round(m.speakingSeconds)}s`} note={`${m.wordCount} words`} />
+          <Fact icon={<PauseCircle />} label="Long pauses" value={String(m.pauseCount)} note={m.pauseCount ? `Longest ${m.longestPauseSeconds.toFixed(1)}s` : "None over 2 seconds"} />
+          <Fact icon={<Repeat />} label="Filler sounds" value={String(m.fillerCount)}
+            note={m.fillerWords.length ? m.fillerWords.slice(0, 3).map((w) => `"${w.word}" ×${w.count}`).join(", ") : "None heard"} />
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-      <section>
-        <SectionTitle n={3} icon={<Repeat className="h-5 w-5" />} title="Repeated mistakes"
-          text="Habits that came up more than once. Fixing these gives you the biggest improvement." />
-        {f.repeatedPatterns.length === 0 ? (
-          <p className="surface p-5 text-sm text-muted-foreground">Nothing repeated in this session. Nice work.</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {f.repeatedPatterns.map((p, i) => (
-              <div key={i} className="surface p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold">{MISTAKE_LABELS[p.mistakeType]}</p>
-                  <span className="rounded-sm bg-navy-soft px-2.5 py-1 text-xs font-semibold text-navy">×{p.occurrences}</span>
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+function Fact({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: string }) {
+  return (
+    <li className="flex items-center gap-3 py-4 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-navy">
+      {icon}
+      <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="block text-sm text-muted-foreground">{note}</span></span>
+      <b className="text-2xl tabular-nums">{value}</b>
+    </li>
+  );
+}
 
-      <section>
-        <SectionTitle n={4} icon={<SpellCheck className="h-5 w-5" />} title="Grammar mistakes"
-          text="What you said, the corrected version, and the rule behind it, in the order you said them." />
-        {f.mistakes.length === 0 ? (
-          <p className="surface p-5 text-sm text-muted-foreground">No grammar mistakes found.</p>
-        ) : (
-          <div className="space-y-3">
-            {f.mistakes.map((m, i) => (
-              <div key={i} className="surface p-5">
-                <p className="mb-3 text-xs font-semibold text-muted-foreground">{MISTAKE_LABELS[m.type]}</p>
-                <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-                  <div className="rounded-lg bg-secondary p-3"><p className="font-serif text-lg leading-snug text-muted-foreground line-through decoration-destructive/50">{m.original}</p></div>
-                  <ArrowRight className="mx-auto hidden h-5 w-5 self-center text-navy md:block" />
-                  <div className="rounded-lg bg-navy-soft p-3"><p className="font-serif text-lg leading-snug">{m.corrected}</p></div>
-                </div>
-                <p className="mt-3 flex gap-2 text-sm text-muted-foreground"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-navy" />{m.explanation}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section>
-        <SectionTitle n={5} icon={<Wand2 className="h-5 w-5" />} title="How to improve"
-          text="Specific things to try next time, most important first." />
-        <ol className="space-y-3">
+function NextTime({ f }: { f: SpeakingFeedback }) {
+  return (
+    <section>
+      <h2 className="text-2xl font-bold">Work on this next time</h2>
+      <div className="mt-4 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <ol className="space-y-4">
           {f.tips.map((t, i) => (
-            <li key={i} className="surface flex gap-4 p-5">
+            <li key={i} className="flex gap-4">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-navy-foreground">{i + 1}</span>
               <p>{t}</p>
             </li>
           ))}
         </ol>
-        <div className="surface mt-6 overflow-hidden">
-          <div className="flex items-center justify-between border-b px-5 py-3">
-            <p className="text-sm font-semibold">A more fluent version of your answer</p>
-            <Button size="sm" variant="ghost" onClick={() => copy(f.improvedVersion, "Improved version copied")}><Copy /> Copy</Button>
-          </div>
-          <div className="space-y-3 px-6 py-6 font-serif text-xl leading-relaxed sm:px-10">
-            {f.improvedVersion.split(/\n+/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
-          </div>
+        <div>
+          <h3 className="font-bold">Habits to break</h3>
+          {f.repeatedPatterns.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No mistake came up more than once.</p>
+          ) : (
+            <ul className="mt-2 divide-y border-y">
+              {f.repeatedPatterns.map((p, i) => (
+                <li key={i} className="py-3">
+                  <p className="flex justify-between gap-3 text-sm font-semibold"><span>{MISTAKE_LABELS[p.mistakeType]}</span><span>{p.occurrences} times</span></p>
+                  <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </section>
-    </>
-  );
-}
-
-/** Renders "[pause 3.1s]" markers as small highlighted chips. */
-function AnnotatedTranscript({ text }: { text: string }) {
-  const parts = text.split(/(\[pause \d+(?:\.\d+)?s\])/g);
-  return (
-    <>
-      {parts.map((part, i) => {
-        const m = part.match(/^\[pause (\d+(?:\.\d+)?)s\]$/);
-        return m ? (
-          <span key={i} className="mx-0.5 inline-flex items-center gap-1 rounded-md bg-gold-soft px-1.5 py-0.5 align-middle font-sans text-xs font-medium text-gold-foreground">
-            <PauseCircle className="h-3 w-3" /> {m[1]}s
-          </span>
-        ) : <span key={i}>{part}</span>;
-      })}
-    </>
+      </div>
+    </section>
   );
 }
