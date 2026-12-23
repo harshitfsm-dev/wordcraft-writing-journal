@@ -14,7 +14,7 @@ import { DIFFICULTIES, DURATIONS, clock, durationLabel } from "@/components/spea
 import { Playback } from "@/components/speaking/Playback";
 import { TalkingPoints } from "@/components/speaking/TalkingPoints";
 import { VoiceRibbon } from "@/components/speaking/VoiceRibbon";
-import { pronounce, stopPronouncing } from "@/utils/browserActions";
+import { readAloud, stopPronouncing } from "@/utils/browserActions";
 import { SILENCE, addLevel, emptyBars } from "@/utils/speech";
 import { formatDate } from "@/utils/text";
 import { pageMeta } from "@/lib/seo";
@@ -312,7 +312,7 @@ function SpeakingPracticePage() {
                   <PenLine /> {custom ? "Use a suggested topic" : "Write my own"}
                 </Button>
                 {!custom && chosenTopic && (
-                  <Button className="bg-transparent text-sidebar-foreground hover:bg-navy-2 hover:text-navy-foreground" onClick={() => { stopPronouncing(); pronounce(chosenTopic.topic); }}>
+                  <Button className="bg-transparent text-sidebar-foreground hover:bg-navy-2 hover:text-navy-foreground" onClick={() => readAloud(chosenTopic.topic)}>
                     <Volume2 /> Hear it
                   </Button>
                 )}

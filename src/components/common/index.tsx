@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Feather, Loader2 } from "lucide-react";
-import type { Category } from "@/types";
+import type { Category, Post } from "@/types";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -65,11 +65,11 @@ export function CategoryBadge({ category }: { category?: Category | null | undef
   );
 }
 
-export function StatusBadge({ status, outdated }: { status: "draft" | "analyzed"; outdated?: boolean }) {
-  if (status === "draft") return <span className="rounded-sm bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">Draft</span>;
+export function StatusBadge({ post: { status, isPublished, feedbackOutdated: outdated } }: { post: Pick<Post, "status" | "isPublished" | "feedbackOutdated"> }) {
+  if (status === "draft") return <span className="rounded-sm bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">{isPublished ? "No feedback yet" : "Draft"}</span>;
   return (
-    <span className={cn("rounded-sm px-2.5 py-1 text-xs font-medium", outdated ? "bg-secondary text-muted-foreground line-through" : "bg-navy-soft text-navy")}>
-      Analyzed
+    <span className={cn("rounded-sm px-2.5 py-1 text-xs font-medium", outdated ? "bg-gold-soft text-gold-foreground" : "bg-navy-soft text-navy")}>
+      {outdated ? "Edited since feedback" : "Feedback ready"}
     </span>
   );
 }

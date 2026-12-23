@@ -9,6 +9,12 @@ export function pronounce(word: string) {
   else toast.info("Pronunciation isn't supported in this browser.");
 }
 
+/** Reads a sentence or more aloud, instead of whatever is being read now. */
+export function readAloud(text: string) {
+  stopPronouncing();
+  pronounce(text);
+}
+
 /** Silences `pronounce`, e.g. before recording, so the microphone doesn't pick it up. */
 export function stopPronouncing() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();

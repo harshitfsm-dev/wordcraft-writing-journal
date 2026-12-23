@@ -1,5 +1,5 @@
 import type { WritingFeedback } from "@/types";
-import { outdatedPosts, savedFeedback, suggestionCache } from "@/utils/suggestionCache";
+import { outdatedPosts, suggestionCache } from "@/utils/suggestionCache";
 import { api } from "./apiClient";
 import { isAnalyzed, postService, toSuggestions, type PostResponse, type PostSubmissionResponse } from "./postService";
 /** Builds feedback from a post the API has analyzed. Vocabulary comes from suggestions cached in this browser. */
@@ -10,7 +10,6 @@ function toFeedback(r: PostResponse): WritingFeedback {
     improvedVersion: { title: r.aiImprovedTitle ?? r.title, content: r.aiImprovedDescription ?? r.description },
     vocabulary: suggestionCache.get(id),
     sentenceImprovements: r.improvedSentences.map((s) => ({ original: s.original, improved: s.improved, explanation: "" })),
-    saved: savedFeedback.has(id),
     createdAt: r.updatedAt,
   };
 }
@@ -32,8 +31,5 @@ export const writingFeedbackService = {
     const all = await postService.getPosts();
     const withFeedback = all.filter((p) => ids.has(p.id) && p.status === "analyzed");
     return Promise.all(withFeedback.map((p) => writingFeedbackService.getFeedbackByPostId(p.id))).then((l) => l.flatMap((f) => (f ? [f] : [])));
-  },
-  async saveFeedback(postId: string): Promise<void> {
-    savedFeedback.add(postId);
   },
 };

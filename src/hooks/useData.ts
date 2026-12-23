@@ -42,10 +42,9 @@ export function usePostMutations() {
     /** Saves a new draft without asking for AI analysis. */
     create: useMutation({ mutationFn: (i: PostInput) => postService.submitPost(i, { analyze: false }), onSuccess: inv }),
     submit: useMutation({ mutationFn: (i: PostInput) => postService.submitPost(i), onSuccess: inv }),
-    update: useMutation({ mutationFn: ({ id, patch }: { id: string; patch: Partial<Post> }) => postService.updatePost(id, patch), onSuccess: inv }),
+    update: useMutation({ mutationFn: ({ id, patch, fromFeedback }: { id: string; patch: Partial<Post>; fromFeedback?: boolean }) => postService.updatePost(id, patch, { fromFeedback: !!fromFeedback }), onSuccess: inv }),
     remove: useMutation({ mutationFn: (id: string) => postService.deletePost(id), onSuccess: inv }),
     analyze: useMutation({ mutationFn: (id: string) => writingFeedbackService.generateFeedback(id), onSuccess: inv }),
-    saveFeedback: useMutation({ mutationFn: (id: string) => writingFeedbackService.saveFeedback(id), onSuccess: inv }),
   };
 }
 
