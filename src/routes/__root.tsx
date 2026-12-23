@@ -41,7 +41,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-muted-foreground">Something went wrong. You can try refreshing or head back home.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button variant="gold" onClick={() => { router.invalidate(); reset(); }}>Try again</Button>
-          <Button variant="outline" asChild><a href="/">Go home</a></Button>
+          <Button variant="outline" asChild><a href={import.meta.env.BASE_URL}>Go home</a></Button>
         </div>
       </div>
     </div>
