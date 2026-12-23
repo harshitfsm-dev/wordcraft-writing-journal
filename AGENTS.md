@@ -14,6 +14,7 @@
 - 60/30/10 rule: near-white page and white cards (60%), deep navy sidebar, phone header and bottom bar (30%), yellow accent (10%). All values are tokens in `src/styles.css`; components use the token classes (`bg-navy`, `text-muted-foreground`, …), never fixed colours. There is no dark theme.
 - Yellow (`gold` in class names) is for the one main action on a screen (`<Button variant="gold">`), the glow of a selected item or focused field (`picked`), and highlighted words. It always carries black text, and is never text on white. If a page has a second candidate, such as an empty state under a header button, use the default navy or `outline` button there.
 - Put `on-navy` on any navy area: it sets the background, white text and a yellow focus ring that shows up on navy. Cards use `surface`, plus `surface-link` when the whole card is clickable.
+- Corners are slightly rounded and all follow `--radius` in `styles.css`: use `rounded-sm` for chips and labels, `rounded-lg` for buttons and fields, `rounded-2xl` for cards and panels. `rounded-full` is only for things that are round: avatars, dots, switches, progress bars.
 - Type: Schibsted Grotesk for the interface; Newsreader (`font-serif`, `prose-ink`) only for the user's own writing and example sentences.
 - Text must meet WCAG AA contrast. Focus rings come from one rule in `styles.css`, so don't remove outlines in components.
 - On phones `BottomNav` covers the bottom 4rem (hidden in the editor), so anything sticky at the bottom needs `bottom-20 lg:bottom-4`.

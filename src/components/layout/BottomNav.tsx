@@ -26,7 +26,7 @@ export function BottomNav() {
           aria-label={label}
           className="group flex flex-col items-center justify-center gap-1 rounded-lg text-[0.6875rem] font-medium text-sidebar-foreground -outline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:text-navy-foreground"
         >
-          <span className="flex h-7 w-12 items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground">
+          <span className="flex h-7 w-12 items-center justify-center rounded-lg transition-colors group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground">
             <Icon className="h-5 w-5" />
           </span>
           {text}

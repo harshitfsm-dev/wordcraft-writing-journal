@@ -99,7 +99,7 @@ function SpeakingHistoryPage() {
 function Score({ s }: { s: SpeakingSessionSummary }) {
   if (s.overallScore === null) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+      <span className="inline-flex items-center gap-1 rounded-sm bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
         <AlertTriangle className="h-3.5 w-3.5" /> {s.analysisStatus === "FAILED" ? "Feedback failed" : "No feedback"}
       </span>
     );
