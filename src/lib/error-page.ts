@@ -6,14 +6,15 @@ export function renderErrorPage(): string {
     <title>This page didn't load</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
+      body { font: 16px/1.5 "Schibsted Grotesk", system-ui, -apple-system, sans-serif; background: #fafafa; color: #0a0a0a; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
       .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
+      h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+      p { color: #5a5a66; margin: 0 0 1.5rem; }
       .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      a, button { padding: 0.5rem 1rem; border-radius: 0.75rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+      .primary { background: #f8cf32; color: #0a0a0a; }
+      a:focus-visible, button:focus-visible { outline: 2px solid #0c0a80; outline-offset: 2px; }
+      .secondary { background: #fff; color: #0a0a0a; border-color: #cfcfd8; }
     </style>
   </head>
   <body>

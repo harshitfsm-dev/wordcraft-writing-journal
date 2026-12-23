@@ -46,27 +46,25 @@ function Dashboard() {
     { label: "Total posts", value: stats.total, icon: FileText },
     { label: "Words written", value: stats.words.toLocaleString(), icon: Type },
     { label: "Categories", value: cats.data?.length ?? 0, icon: Folder },
-    { label: "Writing streak", value: `${stats.streak} day${stats.streak === 1 ? "" : "s"}`, icon: Flame, gold: true },
+    { label: "Writing streak", value: `${stats.streak} day${stats.streak === 1 ? "" : "s"}`, icon: Flame },
   ];
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold">Dashboard</h1>
-          <p className="mt-1.5 text-muted-foreground">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="text-3xl font-bold sm:text-4xl">Dashboard</h1>
+          <p className="mt-2 text-muted-foreground">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <Button variant="gold" size="lg" asChild><Link to="/new"><PenLine /> Write a new entry</Link></Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon, gold }) => (
-          <div key={label} className={cn("surface p-5 transition hover:shadow-lift", gold && "border-gold/40 bg-gold-soft/40")}>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">{label}</span>
-              <span className={cn("rounded-lg p-2", gold ? "bg-gold text-gold-foreground" : "bg-secondary text-navy")}><Icon className="h-4 w-4" /></span>
-            </div>
-            <p className="mt-3 text-2xl font-semibold text-navy sm:text-3xl">{value}</p>
+      {/* One panel split by hairlines: the gaps show the border colour behind the cells. */}
+      <div className="surface grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+        {cards.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="bg-card p-5 sm:p-6">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4 shrink-0 text-navy" />{label}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{value}</p>
           </div>
         ))}
       </div>
@@ -74,37 +72,37 @@ function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="surface p-6 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Words written</h2>
-            <div className="flex rounded-lg bg-secondary p-1 text-xs">
+            <h2 className="text-xl font-bold">Words written</h2>
+            <div className="flex rounded-lg bg-secondary p-1 text-sm">
               {([7, 30] as const).map((r) => (
-                <button key={r} onClick={() => setRange(r)} className={cn("rounded-md px-3 py-1 font-medium", range === r ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
+                <button key={r} aria-pressed={range === r} onClick={() => setRange(r)} className={cn("rounded-sm px-3 py-1.5 font-semibold transition-colors", range === r ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}>
                   {r} days
                 </button>
               ))}
             </div>
           </div>
-          <div className="h-56">
+          <div className="h-56 lg:h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={stats.chart} margin={{ left: -20, right: 8 }}>
+              <AreaChart data={stats.chart} margin={{ left: -20, right: 16, top: 8 }}>
                 <defs>
                   <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--gold)" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="var(--gold)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--navy)" stopOpacity={0.16} />
+                    <stop offset="100%" stopColor="var(--navy)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted-foreground)" interval={range === 30 ? 4 : 0} />
                 <YAxis tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted-foreground)" allowDecimals={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)" }} />
-                <Area type="monotone" dataKey="words" stroke="var(--gold)" strokeWidth={2.5} fill="url(#gw)" />
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", boxShadow: "var(--shadow-lift-v)" }} labelStyle={{ fontWeight: 600 }} itemStyle={{ color: "var(--foreground)" }} />
+                <Area type="monotone" dataKey="words" stroke="var(--navy)" strokeWidth={2.5} fill="url(#gw)" activeDot={{ r: 6, fill: "var(--gold)", stroke: "var(--navy)", strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
         <div className="flex flex-col gap-6">
-          <div className="relative overflow-hidden rounded-2xl bg-navy p-6">
-            <Quote className="h-6 w-6 text-gold" />
-            <p className="mt-3 font-serif text-xl leading-snug text-navy-foreground">{quote.q}</p>
+          <div className="on-navy rounded-2xl p-6">
+            <Quote className="h-6 w-6 text-sidebar-foreground" />
+            <p className="mt-4 text-pretty text-2xl font-bold leading-snug tracking-tight">{quote.q}</p>
             <p className="mt-3 text-sm text-sidebar-foreground">— {quote.a}</p>
           </div>
           <div className="surface space-y-1 p-3">
@@ -113,9 +111,9 @@ function Dashboard() {
               { to: "/posts", label: "View all posts", icon: FileText },
               { to: "/categories", label: "Manage categories", icon: Folder },
             ].map(({ to, label, icon: Icon }) => (
-              <Link key={to} to={to} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-navy hover:bg-secondary">
-                <Icon className="h-4 w-4 text-gold" /> {label}
-                <ArrowRight className="ml-auto h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+              <Link key={to} to={to} className="group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition-colors hover:bg-navy-soft">
+                <Icon className="h-4 w-4 text-navy" /> {label}
+                <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
               </Link>
             ))}
           </div>
@@ -124,20 +122,20 @@ function Dashboard() {
 
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Recent writing</h2>
-          <Link to="/posts" className="text-sm font-medium text-navy hover:underline">See all</Link>
+          <h2 className="text-xl font-bold">Recent writing</h2>
+          <Link to="/posts" className="text-sm font-semibold text-navy underline-offset-4 hover:underline">See all</Link>
         </div>
         {stats.recent.length === 0 ? (
-          <EmptyState icon={<PenLine />} title="No entries yet" text="Your next great thought starts here." action={<Button variant="gold" asChild><Link to="/new">Write your first entry</Link></Button>} />
+          <EmptyState icon={<PenLine />} title="No entries yet" text="Your next great thought starts here." action={<Button asChild><Link to="/new">Write your first entry</Link></Button>} />
         ) : (
-          <div className="surface divide-y">
+          <div className="surface divide-y overflow-hidden">
             {stats.recent.map((p) => (
-              <Link key={p.id} to="/posts/$id" params={{ id: p.id }} className="block p-5 transition hover:bg-secondary/50">
+              <Link key={p.id} to="/posts/$id" params={{ id: p.id }} className="block p-5 -outline-offset-2 transition-colors hover:bg-navy-soft/50 sm:px-6">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <CategoryBadge category={p.categoryId ? catMap.get(p.categoryId) : null} />
                   <span>{formatDate(p.createdAt)}</span>·<span>{countWords(p.content)} words</span>
                 </div>
-                <h3 className="mt-2 font-semibold">{p.title}</h3>
+                <h3 className="mt-2.5 text-lg font-bold">{p.title}</h3>
                 <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{excerpt(p.content, 140)}</p>
               </Link>
             ))}

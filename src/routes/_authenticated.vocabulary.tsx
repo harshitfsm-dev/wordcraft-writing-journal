@@ -36,8 +36,8 @@ function VocabularyPage() {
       ) : (
         <>
           <div className="relative mb-6 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search saved words…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="pl-10" placeholder="Search saved words…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {list.length === 0 && <p className="text-muted-foreground">No words match "{search}".</p>}
           <div className="grid gap-5 lg:grid-cols-2">
@@ -45,7 +45,7 @@ function VocabularyPage() {
               <article key={w.id} className="surface p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-3xl font-semibold">{w.word}</h2>
+                    <h2 className="text-3xl font-bold">{w.word}</h2>
                     {w.partOfSpeech && <p className="text-xs font-medium text-muted-foreground">{w.partOfSpeech}</p>}
                   </div>
                   <div className="flex">
@@ -59,7 +59,7 @@ function VocabularyPage() {
                 <p className="mb-2 mt-5 text-xs font-medium text-muted-foreground">How to use it</p>
                 <ul className="space-y-2">
                   {w.examples.map((ex, i) => (
-                    <li key={i} className="border-l-2 border-gold pl-3 font-serif italic text-muted-foreground">“{ex}”</li>
+                    <li key={i} className="rounded-lg bg-secondary px-3.5 py-2.5 font-serif text-lg italic leading-snug">“{ex}”</li>
                   ))}
                 </ul>
                 <p className="mt-5 text-xs text-muted-foreground">

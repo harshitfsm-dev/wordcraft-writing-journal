@@ -3,22 +3,18 @@ import { Logo } from "@/components/common";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy p-12 lg:flex">
+    <div className="flex min-h-screen flex-col lg:grid lg:grid-cols-2">
+      <div className="on-navy px-6 py-5 lg:hidden"><Logo light /></div>
+      <aside className="on-navy m-3 mr-0 hidden flex-col justify-between rounded-3xl p-12 lg:flex">
         <Logo light />
-        <div className="relative max-w-md">
-          <p className="font-serif text-4xl leading-tight text-navy-foreground">
-            “Writing is thinking <span className="text-gold">on paper.</span>”
-          </p>
-          <p className="mt-4 text-sm text-sidebar-foreground">— William Zinsser</p>
+        <div className="max-w-lg">
+          <p className="text-5xl font-bold leading-[1.1] tracking-tight xl:text-6xl">“Writing is thinking on paper.”</p>
+          <p className="mt-6 text-sidebar-foreground">— William Zinsser</p>
         </div>
         <p className="text-sm text-sidebar-foreground">Journal daily. Learn from your own words. Grow as a writer.</p>
       </aside>
-      <main className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-8 lg:hidden"><Logo /></div>
-          {children}
-        </div>
+      <main className="flex flex-1 justify-center px-6 py-12 lg:items-center">
+        <div className="w-full max-w-sm">{children}</div>
       </main>
     </div>
   );

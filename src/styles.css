@@ -4,11 +4,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Inkwell design system — Midnight Navy + Goldenrod on warm ivory. */
+/*
+ * Inkwell design system, built on the 60/30/10 rule.
+ *   60% near-white: page background, white cards, thin grey borders.
+ *   30% deep navy: sidebar, phone header and bottom bar, links and small icons. White text on it.
+ *   10% yellow ("gold" in class names): the one main action on a screen, the glow around a
+ *       selected item, highlighted words. Always with black text, never as text on white.
+ * Every colour pair used for text meets WCAG AA. Change values here, not in components.
+ */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -32,14 +39,17 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-gold-strong: var(--gold-strong);
   --color-gold-soft: var(--gold-soft);
   --color-navy: var(--navy);
   --color-navy-2: var(--navy-2);
+  --color-navy-soft: var(--navy-soft);
   --color-navy-foreground: var(--navy-foreground);
   --color-success: var(--success);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
@@ -62,48 +72,51 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.973 0.008 90); /* warm ivory #F7F5EF */
-  --foreground: oklch(0.279 0.037 260); /* #1E293B */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.279 0.037 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.279 0.037 260);
-  --navy: oklch(0.22 0.05 265); /* #101B35 */
-  --navy-2: oklch(0.28 0.055 264); /* #172544 */
-  --navy-foreground: oklch(0.97 0.008 90);
-  --gold: oklch(0.75 0.14 80); /* #D9A62E */
-  --gold-foreground: oklch(0.22 0.05 265);
-  --gold-soft: oklch(0.93 0.05 88); /* #F3E5BD */
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --navy: #0c0a80;
+  --navy-2: #211f96; /* raised or hovered on navy */
+  --navy-soft: #eeeefb; /* tint for icon tiles, chips and quiet panels */
+  --navy-foreground: #ffffff;
+  --gold: #f8cf32;
+  --gold-strong: #efc11a; /* hover */
+  --gold-soft: #fdf0b8; /* highlighter */
+  --gold-foreground: #0a0a0a;
   --primary: var(--navy);
-  --primary-foreground: oklch(0.97 0.008 90);
-  --secondary: oklch(0.967 0.003 265); /* #F3F4F6 */
-  --secondary-foreground: oklch(0.22 0.05 265);
-  --muted: oklch(0.967 0.003 265);
-  --muted-foreground: oklch(0.554 0.04 257); /* #64748B */
-  --subtle: oklch(0.711 0.035 257); /* #94A3B8 */
-  --accent: oklch(0.93 0.05 88);
-  --accent-foreground: oklch(0.22 0.05 265);
-  --success: oklch(0.6 0.13 155);
-  --destructive: oklch(0.577 0.215 27);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.928 0.006 265); /* #E5E7EB */
-  --input: oklch(0.928 0.006 265);
-  --ring: oklch(0.75 0.14 80);
-  --chart-1: oklch(0.75 0.14 80);
-  --chart-2: oklch(0.22 0.05 265);
-  --chart-3: oklch(0.6 0.13 155);
-  --chart-4: oklch(0.65 0.12 230);
-  --chart-5: oklch(0.6 0.15 20);
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f4;
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f1f4;
+  --muted-foreground: #5a5a66;
+  --subtle: #6b6b78; /* placeholders */
+  --accent: var(--navy-soft);
+  --accent-foreground: var(--foreground);
+  --success: #15803d;
+  --destructive: #c4201d;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e9;
+  --border-strong: #cfcfd8;
+  --input: #8c8c99; /* 3:1 on white, so a field's edge can be seen */
+  --ring: var(--navy);
+  --chart-1: var(--navy);
+  --chart-2: var(--gold);
+  --chart-3: #15803d;
+  --chart-4: #3b6ea8;
+  --chart-5: #c2554d;
   --sidebar: var(--navy);
-  --sidebar-foreground: oklch(0.85 0.02 260);
-  --sidebar-primary: var(--gold);
+  --sidebar-foreground: #d6d5f3;
+  --sidebar-primary: #ffffff;
   --sidebar-primary-foreground: var(--navy);
   --sidebar-accent: var(--navy-2);
-  --sidebar-accent-foreground: oklch(0.97 0.008 90);
-  --sidebar-border: oklch(0.32 0.05 264);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #35339f;
   --sidebar-ring: var(--gold);
-  --shadow-soft-v: 0 1px 2px oklch(0.22 0.05 265 / 0.04), 0 4px 16px -4px oklch(0.22 0.05 265 / 0.06);
-  --shadow-lift-v: 0 2px 4px oklch(0.22 0.05 265 / 0.05), 0 16px 32px -12px oklch(0.22 0.05 265 / 0.14);
+  --shadow-soft-v: 0 1px 2px rgb(12 10 128 / 0.06);
+  --shadow-lift-v: 0 1px 2px rgb(12 10 128 / 0.06), 0 12px 32px -8px rgb(12 10 128 / 0.18);
 }
 
 @layer base {
@@ -117,16 +130,53 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {
-    color: var(--color-navy);
+    color: var(--color-foreground);
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* One visible focus style everywhere; components with their own (inputs) opt out. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-gold-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .animate-in, .animate-out { animation-duration: 0.01ms !important; }
   }
 }
 
 @utility surface {
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-2xl);
+}
+
+/* A clickable card. */
+@utility surface-link {
+  transition: border-color 150ms, box-shadow 150ms;
+  @media (hover: hover) {
+    &:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-lift); }
+  }
+}
+
+/* The chosen item: dark edge and a soft yellow glow. Also the focus style of text fields. */
+@utility picked {
+  border-color: var(--color-foreground);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-gold) 45%, transparent);
+}
+
+/* Put on any navy area, so focus rings inside it show up. */
+@utility on-navy {
+  --ring: var(--gold);
+  background-color: var(--color-navy);
+  color: var(--color-navy-foreground);
 }
 
 @utility mark-gold {
@@ -138,17 +188,17 @@
 /* Long-form reading + writing typography */
 @utility prose-ink {
   font-family: var(--font-serif);
-  font-size: 1.125rem;
-  line-height: 1.85;
+  font-size: 1.25rem;
+  line-height: 1.7;
   color: var(--color-foreground);
-  & h1 { font-family: var(--font-sans); font-size: 1.875rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
-  & h2 { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
-  & h3 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600; margin: 1rem 0 0.5rem; }
+  & h1 { font-family: var(--font-sans); font-size: 1.875rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
+  & h2 { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
+  & h3 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 700; margin: 1rem 0 0.5rem; }
   & p { margin: 0 0 1rem; }
   & ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
   & ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
-  & blockquote { border-left: 3px solid var(--color-gold); padding-left: 1rem; font-style: italic; color: var(--color-muted-foreground); margin: 1rem 0; }
-  & a { color: var(--color-navy); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 3px; }
+  & blockquote { border-left: 3px solid var(--color-navy); padding-left: 1rem; font-style: italic; color: var(--color-muted-foreground); margin: 1rem 0; }
+  & a { color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
   & code { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--color-muted); padding: 0.1em 0.35em; border-radius: 0.3rem; }
   & hr { border-top: 1px solid var(--color-border); margin: 2rem 0; }
   & mark { background-color: var(--color-gold-soft); color: inherit; border-radius: 0.2rem; padding: 0 0.15em; }
@@ -160,5 +210,11 @@
     pointer-events: none;
   }
   & .ProseMirror { outline: none; min-height: 420px; }
-  & .ProseMirror:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 4px; border-radius: 0.25rem; }
 }
+
+/* Toasts: white cards like the rest of the app, with only the icon coloured by type. */
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--success); }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--destructive); }
+[data-sonner-toast][data-type="info"] [data-icon],
+[data-sonner-toast][data-type="warning"] [data-icon] { color: var(--navy); }
+[data-sonner-toast]:focus-visible { outline: 2px solid var(--ring) !important; outline-offset: 2px; }

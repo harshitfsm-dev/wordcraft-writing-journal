@@ -42,29 +42,29 @@ function SpeakingFeedbackPage() {
         <Button variant="ghost" asChild><Link to="/speaking/history"><ArrowLeft /> My sessions</Link></Button>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setDeleting(true)}><Trash2 /> Delete</Button>
-          <Button variant="gold" asChild><Link to="/speaking"><Mic /> Practise again</Link></Button>
+          <Button variant={f ? "gold" : "outline"} asChild><Link to="/speaking"><Mic /> Practise again</Link></Button>
         </div>
       </div>
 
-      <header className="relative overflow-hidden rounded-2xl bg-navy px-8 py-10 sm:px-12">
-        <p className="text-sm font-medium text-gold">Speaking feedback · {formatDate(s.createdAt)}</p>
-        <h1 className="mt-3 max-w-3xl font-serif text-3xl font-semibold !text-navy-foreground sm:text-4xl">{s.topic}</h1>
+      <header className="on-navy rounded-3xl px-6 py-10 sm:px-12">
+        <p className="text-sm font-medium text-sidebar-foreground">Speaking feedback · {formatDate(s.createdAt)}</p>
+        <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight !text-navy-foreground sm:text-4xl">{s.topic}</h1>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-sidebar-foreground">
           {s.category && <span>{s.category.name}</span>}
           <span>{difficultyLabel(s.difficulty)}</span>
           <span>{durationLabel(s.durationSeconds)} timer</span>
         </p>
         {f && (
-          <div className="mt-6 flex flex-wrap items-end gap-8 text-navy-foreground">
-            <span><b className="font-serif text-5xl text-gold">{f.scores.overall.toFixed(1)}</b><span className="ml-1 text-sm">/ 10 overall</span></span>
-            <span><b className="text-2xl text-gold">{f.mistakes.length}</b> grammar {f.mistakes.length === 1 ? "mistake" : "mistakes"}</span>
-            <span><b className="text-2xl text-gold">{f.repeatedPatterns.length}</b> repeated {f.repeatedPatterns.length === 1 ? "pattern" : "patterns"}</span>
+          <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4 text-sidebar-foreground">
+            <span><b className="text-6xl font-extrabold tracking-tight text-gold">{f.scores.overall.toFixed(1)}</b><span className="ml-1 text-sm">/ 10 overall</span></span>
+            <span><b className="text-2xl text-navy-foreground">{f.mistakes.length}</b> grammar {f.mistakes.length === 1 ? "mistake" : "mistakes"}</span>
+            <span><b className="text-2xl text-navy-foreground">{f.repeatedPatterns.length}</b> repeated {f.repeatedPatterns.length === 1 ? "pattern" : "patterns"}</span>
           </div>
         )}
       </header>
 
       {!f && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-gold-soft/50 p-4 text-sm text-navy">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gold-soft p-4 text-sm font-medium text-gold-foreground">
           <span>Your speech was saved, but the feedback {s.analysisStatus === "FAILED" ? "could not be generated" : "isn't ready yet"}. Your transcript is below.</span>
           <Button size="sm" variant="gold" disabled={reanalyze.isPending}
             onClick={async () => {
@@ -83,7 +83,7 @@ function SpeakingFeedbackPage() {
         <SectionTitle n={f ? 6 : 2} icon={<MessageSquareQuote className="h-5 w-5" />} title="What you said"
           text="The transcript of your recording. Highlighted marks show where you paused for 2 seconds or more." />
         <div className="surface px-6 py-6 sm:px-10">
-          <p className="font-serif text-lg leading-relaxed"><AnnotatedTranscript text={s.annotatedTranscript} /></p>
+          <p className="font-serif text-xl leading-relaxed"><AnnotatedTranscript text={s.annotatedTranscript} /></p>
         </div>
       </section>
 
@@ -125,8 +125,8 @@ function Fluency({ s }: { s: SpeakingSession }) {
 function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: string }) {
   return (
     <div className="surface p-5">
-      <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground [&_svg]:h-4 [&_svg]:w-4 [&_svg]:text-gold">{icon}{label}</p>
-      <p className="mt-2 font-serif text-3xl font-semibold text-navy">{value}</p>
+      <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground [&_svg]:h-4 [&_svg]:w-4 [&_svg]:text-navy">{icon}{label}</p>
+      <p className="mt-2 text-3xl font-bold">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
     </div>
   );
@@ -148,7 +148,7 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
             <div key={sc.label}>
               <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium">{sc.label}</span><span className="text-muted-foreground">{sc.value} / 10</span></div>
               <div className="h-2 overflow-hidden rounded-full bg-secondary">
-                <div className={cn("h-full rounded-full", sc.value >= 7 ? "bg-gold" : sc.value >= 4 ? "bg-navy/60" : "bg-destructive/70")} style={{ width: `${sc.value * 10}%` }} />
+                <div className={cn("h-full rounded-full", sc.value >= 7 ? "bg-navy" : sc.value >= 4 ? "bg-navy/60" : "bg-destructive")} style={{ width: `${sc.value * 10}%` }} />
               </div>
             </div>
           ))}
@@ -163,10 +163,10 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {f.repeatedPatterns.map((p, i) => (
-              <div key={i} className="surface border-l-4 border-gold p-5">
+              <div key={i} className="surface p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-navy">{MISTAKE_LABELS[p.mistakeType]}</p>
-                  <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-navy">×{p.occurrences}</span>
+                  <p className="font-bold">{MISTAKE_LABELS[p.mistakeType]}</p>
+                  <span className="rounded-full bg-navy-soft px-2.5 py-1 text-xs font-semibold text-navy">×{p.occurrences}</span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
               </div>
@@ -186,11 +186,11 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
               <div key={i} className="surface p-5">
                 <p className="mb-3 text-xs font-semibold text-muted-foreground">{MISTAKE_LABELS[m.type]}</p>
                 <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-                  <div className="rounded-lg bg-secondary p-3"><p className="font-serif text-muted-foreground line-through decoration-destructive/50">{m.original}</p></div>
-                  <ArrowRight className="mx-auto hidden h-5 w-5 self-center text-gold md:block" />
-                  <div className="rounded-lg border-l-4 border-gold bg-gold-soft/50 p-3"><p className="font-serif text-navy">{m.corrected}</p></div>
+                  <div className="rounded-lg bg-secondary p-3"><p className="font-serif text-lg leading-snug text-muted-foreground line-through decoration-destructive/50">{m.original}</p></div>
+                  <ArrowRight className="mx-auto hidden h-5 w-5 self-center text-navy md:block" />
+                  <div className="rounded-lg bg-navy-soft p-3"><p className="font-serif text-lg leading-snug">{m.corrected}</p></div>
                 </div>
-                <p className="mt-3 flex gap-2 text-sm text-muted-foreground"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{m.explanation}</p>
+                <p className="mt-3 flex gap-2 text-sm text-muted-foreground"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-navy" />{m.explanation}</p>
               </div>
             ))}
           </div>
@@ -203,7 +203,7 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
         <ol className="space-y-3">
           {f.tips.map((t, i) => (
             <li key={i} className="surface flex gap-4 p-5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-gold-foreground">{i + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-navy-foreground">{i + 1}</span>
               <p>{t}</p>
             </li>
           ))}
@@ -213,7 +213,7 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
             <p className="text-sm font-semibold">A more fluent version of your answer</p>
             <Button size="sm" variant="ghost" onClick={() => copy(f.improvedVersion, "Improved version copied")}><Copy /> Copy</Button>
           </div>
-          <div className="space-y-3 px-6 py-6 font-serif text-lg leading-relaxed sm:px-10">
+          <div className="space-y-3 px-6 py-6 font-serif text-xl leading-relaxed sm:px-10">
             {f.improvedVersion.split(/\n+/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </div>
@@ -230,7 +230,7 @@ function AnnotatedTranscript({ text }: { text: string }) {
       {parts.map((part, i) => {
         const m = part.match(/^\[pause (\d+(?:\.\d+)?)s\]$/);
         return m ? (
-          <span key={i} className="mx-0.5 inline-flex items-center gap-1 rounded-md bg-gold-soft px-1.5 py-0.5 align-middle font-sans text-xs font-medium text-navy">
+          <span key={i} className="mx-0.5 inline-flex items-center gap-1 rounded-md bg-gold-soft px-1.5 py-0.5 align-middle font-sans text-xs font-medium text-gold-foreground">
             <PauseCircle className="h-3 w-3" /> {m[1]}s
           </span>
         ) : <span key={i}>{part}</span>;

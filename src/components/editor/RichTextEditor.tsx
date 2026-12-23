@@ -28,9 +28,9 @@ export function RichTextEditor({ value, onChange }: { value: string; onChange: (
   }, [value, editor]);
 
   return (
-    <div className="surface overflow-hidden">
+    <div className="surface overflow-hidden transition-[border-color,box-shadow] has-[.ProseMirror:focus]:picked">
       {editor && <Toolbar editor={editor} />}
-      <div className="prose-ink px-6 py-8 sm:px-12">
+      <div className="prose-ink px-5 py-6 sm:px-12 sm:py-8">
         <EditorContent editor={editor} />
       </div>
     </div>
@@ -39,8 +39,8 @@ export function RichTextEditor({ value, onChange }: { value: string; onChange: (
 
 function Btn({ on, active, label, children, disabled }: { on: () => void; active?: boolean; label: string; children: ReactNode; disabled?: boolean }) {
   return (
-    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={on}
-      className={cn("rounded-md p-2 text-muted-foreground transition hover:bg-secondary hover:text-navy disabled:opacity-40", active && "bg-gold-soft text-navy")}>
+    <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled} onClick={on}
+      className={cn("rounded-sm p-2 text-muted-foreground transition-colors hover:bg-navy-soft hover:text-foreground disabled:opacity-40", active && "bg-navy text-navy-foreground hover:bg-navy hover:text-navy-foreground")}>
       {children}
     </button>
   );
@@ -51,7 +51,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   const sep = <span className="mx-1 h-5 w-px bg-border" />;
   const i = "h-4 w-4";
   return (
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b bg-card/95 px-3 py-2 backdrop-blur">
+    <div className="flex flex-wrap items-center gap-0.5 border-b px-3 py-2">
       <Btn label="Undo" on={() => c().undo().run()} disabled={!editor.can().undo()}><Undo2 className={i} /></Btn>
       <Btn label="Redo" on={() => c().redo().run()} disabled={!editor.can().redo()}><Redo2 className={i} /></Btn>
       {sep}

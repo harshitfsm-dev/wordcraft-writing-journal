@@ -26,7 +26,7 @@ function Settings() {
       </div>
 
       <div className="surface mt-6 p-6">
-        <h2 className="font-semibold">Back up your writing</h2>
+        <h2 className="text-xl font-bold">Back up your writing</h2>
         <p className="mt-1 text-sm text-muted-foreground">Download every entry as Markdown files you can keep, move, or open anywhere.</p>
         <Button variant="outline" className="mt-4" onClick={() => setExporting(true)} disabled={!posts.data?.length}>
           <Download /> Export as Markdown
@@ -40,9 +40,9 @@ function Settings() {
 
 function Row({ label, value }: { label: string; value?: string | undefined }) {
   return (
-    <div className="flex items-center justify-between p-5 text-sm">
+    <div className="flex items-center justify-between gap-4 p-5 sm:px-6">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-navy">{value}</span>
+      <span className="font-semibold">{value}</span>
     </div>
   );
 }

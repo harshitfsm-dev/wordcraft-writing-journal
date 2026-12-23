@@ -57,7 +57,7 @@ export function ExportDialog({ open, onOpenChange, posts, visible }: ExportDialo
         <div className="space-y-5">
           {filtered && (
             <Field label="Which entries?">
-              <RadioGroup value={scope} onValueChange={(v) => setScope(v as "all" | "visible")} className="gap-2">
+              <RadioGroup value={scope} onValueChange={(v) => setScope(v as "all" | "visible")} className="gap-3">
                 <Pick value="all" checked={scope === "all"} onChange={setScope} icon={<FileText className="h-4 w-4" />}
                   title="All entries" text={`${posts.length} ${posts.length === 1 ? "entry" : "entries"}`} />
                 <Pick value="visible" checked={scope === "visible"} onChange={setScope} icon={<FileText className="h-4 w-4" />}
@@ -67,7 +67,7 @@ export function ExportDialog({ open, onOpenChange, posts, visible }: ExportDialo
           )}
 
           <Field label="How should it be packaged?">
-            <RadioGroup value={format} onValueChange={(v) => setFormat(v as ExportFormat)} className="gap-2">
+            <RadioGroup value={format} onValueChange={(v) => setFormat(v as ExportFormat)} className="gap-3">
               <Pick value="zip" checked={format === "zip"} onChange={setFormat} icon={<Archive className="h-4 w-4" />}
                 title="One file per entry (.zip)" text="A folder of .md files, one for each entry" />
               <Pick value="single" checked={format === "single"} onChange={setFormat} icon={<FileText className="h-4 w-4" />}
@@ -75,10 +75,10 @@ export function ExportDialog({ open, onOpenChange, posts, visible }: ExportDialo
             </RadioGroup>
           </Field>
 
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border p-3">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border p-3.5">
             <span>
-              <span className="flex items-center gap-1.5 text-sm font-medium text-navy">
-                <Sparkles className="h-4 w-4 text-gold" /> Include AI writing feedback
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <Sparkles className="h-4 w-4 text-navy" /> Include AI writing feedback
               </span>
               <span className="mt-1 block text-xs text-muted-foreground">
                 Adds the improved version, new words and better sentences to each exported entry.
@@ -93,7 +93,7 @@ export function ExportDialog({ open, onOpenChange, posts, visible }: ExportDialo
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
           <Button variant="gold" onClick={run} disabled={!list.length || busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Download />}
             Export {list.length} {noun}
@@ -107,7 +107,7 @@ export function ExportDialog({ open, onOpenChange, posts, visible }: ExportDialo
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-navy">{label}</p>
+      <p className="mb-2 text-sm font-semibold">{label}</p>
       {children}
     </div>
   );
@@ -119,10 +119,10 @@ function Pick<T extends string>({ value, checked, onChange, title, text, icon }:
   const id = `export-${value}`;
   return (
     <Label htmlFor={id}
-      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal transition ${checked ? "border-gold bg-gold-soft" : "hover:bg-secondary"}`}>
+      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 font-normal transition-[border-color,box-shadow] ${checked ? "picked" : "hover:border-border-strong"}`}>
       <RadioGroupItem id={id} value={value} onClick={() => onChange(value)} />
       <span className="flex-1">
-        <span className="flex items-center gap-1.5 text-sm font-medium text-navy">{icon}{title}</span>
+        <span className="flex items-center gap-1.5 text-sm font-semibold">{icon}{title}</span>
         <span className="mt-0.5 block text-xs text-muted-foreground">{text}</span>
       </span>
     </Label>

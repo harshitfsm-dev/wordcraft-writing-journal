@@ -120,7 +120,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
   return (
     <div className="mx-auto max-w-4xl">
       {post?.status === "analyzed" && post.feedbackOutdated && (
-        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-soft/50 p-4 text-sm text-navy">
+        <div className="mb-6 rounded-xl bg-gold-soft p-4 text-sm font-medium text-gold-foreground">
           You've edited this entry since it was analyzed. Submit it again to get fresh feedback.
         </div>
       )}
@@ -128,14 +128,14 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Give your thoughts a title..."
-        className="w-full bg-transparent font-serif text-3xl font-semibold text-navy outline-none placeholder:text-subtle sm:text-4xl"
+        className="w-full border-b-2 border-transparent bg-transparent pb-2 text-2xl font-bold tracking-tight outline-none placeholder:text-subtle focus:border-navy sm:text-4xl"
       />
-      {errors["title"] && <p className="mt-1 text-xs text-destructive">{errors["title"]}</p>}
+      {errors["title"] && <p className="mt-1 text-sm text-destructive">{errors["title"]}</p>}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="w-64">
+        <div className="w-full sm:w-64">
           <Select value={categoryId} onValueChange={(v) => (v === NEW_CAT ? setCatOpen(true) : setCategoryId(v))}>
-            <SelectTrigger className="bg-card"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Choose a category" /></SelectTrigger>
             <SelectContent>
               {cats.data?.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
@@ -146,23 +146,23 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
               <SelectItem value={NEW_CAT}><span className="flex items-center gap-1.5 font-medium text-navy"><Plus className="h-3.5 w-3.5" /> New category</span></SelectItem>
             </SelectContent>
           </Select>
-          {errors["category"] && <p className="mt-1 text-xs text-destructive">{errors["category"]}</p>}
+          {errors["category"] && <p className="mt-1 text-sm text-destructive">{errors["category"]}</p>}
         </div>
         <div className="flex gap-4 text-sm text-muted-foreground">
-          <span><b className="text-navy">{words}</b> words</span>
-          <span><b className="text-navy">{chars}</b> characters</span>
+          <span><b className="text-foreground">{words}</b> words</span>
+          <span><b className="text-foreground">{chars}</b> characters</span>
           <span>{readingTime(words)}</span>
         </div>
       </div>
 
       <div className="mt-6">
         <RichTextEditor value={content} onChange={setContent} />
-        {errors["content"] && <p className="mt-2 text-xs text-destructive">{errors["content"]}</p>}
+        {errors["content"] && <p className="mt-2 text-sm text-destructive">{errors["content"]}</p>}
       </div>
 
       <section className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-sans text-lg font-semibold text-navy">Attachments</h2>
+          <h2 className="text-xl font-bold">Attachments</h2>
           <input
             ref={attachmentInput}
             type="file"
@@ -191,10 +191,10 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
         )}
       </section>
 
-      <div className="sticky bottom-4 z-10 mt-6 flex flex-wrap justify-end gap-2 rounded-2xl border bg-card/95 p-3 shadow-lift backdrop-blur">
+      <div className="sticky bottom-3 z-10 mt-6 grid grid-cols-2 gap-2 rounded-2xl border bg-card p-2 shadow-lift sm:flex sm:justify-end">
         <Button variant="ghost" onClick={() => setPreview(true)} disabled={busy}><Eye /> Preview</Button>
         <Button variant="outline" onClick={saveDraft} disabled={busy}>{m.create.isPending || m.update.isPending ? <Loader2 className="animate-spin" /> : <Save />} Save as Draft</Button>
-        <Button variant="gold" onClick={submit} disabled={busy}><Sparkles /> Submit for Review</Button>
+        <Button variant="gold" className="col-span-2" onClick={submit} disabled={busy}><Sparkles /> Submit for Review</Button>
       </div>
 
       <CategoryFormDialog open={catOpen} onOpenChange={setCatOpen} onSaved={(c) => setCategoryId(c.id)} />
@@ -204,7 +204,7 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
           <DialogTitle className="sr-only">Preview</DialogTitle>
           <div className="px-2 py-4 sm:px-6">
             <CategoryBadge category={category} />
-            <h1 className="mt-4 font-serif text-4xl font-semibold">{title || "Untitled entry"}</h1>
+            <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight">{title || "Untitled entry"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{readingTime(words)} · {words} words</p>
             <div className="prose-ink mt-8" dangerouslySetInnerHTML={{ __html: content || "<p><em>Nothing written yet.</em></p>" }} />
           </div>
@@ -212,11 +212,11 @@ export function PostEditor({ post, initial }: { post?: Post | undefined; initial
       </Dialog>
 
       {analyzing && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy/90 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy">
           <div className="relative">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gold text-gold-foreground"><Sparkles className="h-7 w-7" /></span>
           </div>
-          <p className="mt-6 font-serif text-2xl text-navy-foreground">Analyzing your writing...</p>
+          <p className="mt-6 text-2xl font-bold text-navy-foreground">Analyzing your writing...</p>
           <p className="mt-2 text-sm text-sidebar-foreground">Finding better words, smoother sentences and fresh ideas.</p>
         </div>
       )}
