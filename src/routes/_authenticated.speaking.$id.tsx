@@ -166,7 +166,7 @@ function FeedbackSectionsFor({ f }: { f: SpeakingFeedback }) {
               <div key={i} className="surface p-5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-bold">{MISTAKE_LABELS[p.mistakeType]}</p>
-                  <span className="rounded-full bg-navy-soft px-2.5 py-1 text-xs font-semibold text-navy">×{p.occurrences}</span>
+                  <span className="rounded-sm bg-navy-soft px-2.5 py-1 text-xs font-semibold text-navy">×{p.occurrences}</span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
               </div>

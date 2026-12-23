@@ -131,7 +131,7 @@ function AnswerView({ answer }: { answer: Answer }) {
         {parseAnswer(answer).map((part, i) =>
           part.kind === "citation" ? (
             <Link key={i} to="/posts/$id" params={{ id: part.postId }} aria-label={`Source ${part.number}: ${answer.sources[part.number - 1]?.title}`}
-              className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-navy-soft px-1 align-text-top text-xs font-bold text-navy hover:bg-navy hover:text-navy-foreground">
+              className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-navy-soft px-1 align-text-top text-xs font-bold text-navy hover:bg-navy hover:text-navy-foreground">
               {part.number}
             </Link>
           ) : part.bold ? <strong key={i}>{part.text}</strong> : part.text,
@@ -151,7 +151,7 @@ function AnswerView({ answer }: { answer: Answer }) {
 function SourceCard({ source, number }: { source: AnswerSource; number: number }) {
   return (
     <Link to="/posts/$id" params={{ id: source.postId }} className="surface surface-link flex gap-3 p-4">
-      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-navy-soft px-1 text-xs font-bold text-navy">{number}</span>
+      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-navy-soft px-1 text-xs font-bold text-navy">{number}</span>
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 font-semibold text-foreground"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate">{source.title}</span></span>
         {source.fileName && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{source.fileName}</span></span>}

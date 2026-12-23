@@ -11,9 +11,9 @@ export function renderErrorPage(): string {
       h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
       p { color: #5a5a66; margin: 0 0 1.5rem; }
       .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.75rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
       .primary { background: #f8cf32; color: #0a0a0a; }
-      a:focus-visible, button:focus-visible { outline: 2px solid #0c0a80; outline-offset: 2px; }
+      a:focus-visible, button:focus-visible { outline: 2px solid #0e1c3c; outline-offset: 2px; }
       .secondary { background: #fff; color: #0a0a0a; border-color: #cfcfd8; }
     </style>
   </head>

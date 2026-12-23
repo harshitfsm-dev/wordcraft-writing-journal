@@ -93,7 +93,7 @@ function Dashboard() {
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted-foreground)" interval={range === 30 ? 4 : 0} />
                 <YAxis tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted-foreground)" allowDecimals={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", boxShadow: "var(--shadow-lift-v)" }} labelStyle={{ fontWeight: 600 }} itemStyle={{ color: "var(--foreground)" }} />
+                <Tooltip contentStyle={{ borderRadius: "var(--radius)", border: "1px solid var(--border)", boxShadow: "var(--shadow-lift-v)" }} labelStyle={{ fontWeight: 600 }} itemStyle={{ color: "var(--foreground)" }} />
                 <Area type="monotone" dataKey="words" stroke="var(--navy)" strokeWidth={2.5} fill="url(#gw)" activeDot={{ r: 6, fill: "var(--gold)", stroke: "var(--navy)", strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>

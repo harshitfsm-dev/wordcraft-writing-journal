@@ -182,7 +182,7 @@ function SpeakingPracticePage() {
             <h2 className="mt-2 text-2xl font-bold !text-navy-foreground">{chosenTopic?.topic}</h2>
             {!!chosenTopic?.hints.length && (
               <ul className="mt-3 flex flex-wrap gap-2">
-                {chosenTopic.hints.map((h) => <li key={h} className="rounded-full bg-navy-2 px-3 py-1 text-xs text-navy-foreground">{h}</li>)}
+                {chosenTopic.hints.map((h) => <li key={h} className="rounded-sm bg-navy-2 px-3 py-1 text-xs text-navy-foreground">{h}</li>)}
               </ul>
             )}
           </div>

@@ -53,7 +53,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#0c0a80" },
+      { name: "theme-color", content: "#0e1c3c" },
       { title: "Inkwell — Writing Journal & Coach" },
       { name: "description", content: "Journal daily and get writing feedback, vocabulary and better sentences." },
       { property: "og:title", content: "Inkwell — Writing Journal & Coach" },
