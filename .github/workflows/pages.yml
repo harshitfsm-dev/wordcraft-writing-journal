@@ -32,6 +32,7 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           VITE_API_BASE_URL: https://inkwell-api-aw3v25ftca-as.a.run.app
+          VITE_CHAT_BASE_URL: https://inkwell-gen-383587511238.asia-southeast1.run.app
           VITE_USE_MOCK: "false"
       - name: Add the entry page and the fallback page
         run: |

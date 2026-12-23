@@ -4,7 +4,8 @@ import { postService, type PostInput } from "@/services/postService";
 import { writingFeedbackService } from "@/services/writingFeedbackService";
 import { vocabularyService } from "@/services/vocabularyService";
 import { speakingService, type SessionSubmission } from "@/services/speakingService";
-import type { CategoryType, Post, PostFilters, VocabularySuggestion } from "@/types";
+import { chatService } from "@/services/chatService";
+import type { CategoryType, ChatTurn, Post, PostFilters, VocabularySuggestion } from "@/types";
 
 /** Writing categories by default; the speaking pages ask for "SPEAKING". */
 export const useCategories = (type: CategoryType = "WRITING") =>
@@ -17,7 +18,7 @@ export const usePost = (id: string) => useQuery({ queryKey: [...keys.post, id], 
 export const useFeedback = (id: string) => useQuery({ queryKey: [...keys.feedback, id], queryFn: () => writingFeedbackService.getFeedbackByPostId(id), enabled: !!id });
 
 /** Shared query roots; each mutation refreshes only the data it can change. */
-const keys = { categories: ["categories"], posts: ["posts"], post: ["post"], feedback: ["feedback"], vocab: ["vocab"], speaking: ["speaking"] } as const;
+const keys = { categories: ["categories"], posts: ["posts"], post: ["post"], feedback: ["feedback"], vocab: ["vocab"], speaking: ["speaking"], chat: ["chat"] } as const;
 type Root = keyof typeof keys;
 
 function useInvalidate(...roots: Root[]) {
@@ -69,5 +70,40 @@ export function useSpeakingMutations() {
     submit: useMutation({ mutationFn: (s: SessionSubmission) => speakingService.submitSession(s), onSuccess: inv }),
     reanalyze: useMutation({ mutationFn: (id: string) => speakingService.reanalyze(id), onSuccess: inv }),
     remove: useMutation({ mutationFn: (id: string) => speakingService.deleteSession(id), onSuccess: inv }),
+  };
+}
+
+/**
+ * The Ask page's conversation. It lives in the query cache, so it survives opening a source and
+ * coming back, and is cleared with everything else on sign-out. A reload starts a new one.
+ */
+export function useChat() {
+  const qc = useQueryClient();
+  const { data: turns } = useQuery<ChatTurn[]>({ queryKey: keys.chat, queryFn: () => [], initialData: [], enabled: false, staleTime: Infinity, gcTime: Infinity });
+  // Does nothing if the turn is gone, e.g. cleared or signed out while waiting.
+  const patch = (id: string, change: Partial<ChatTurn>) =>
+    qc.setQueryData<ChatTurn[]>(keys.chat, (all) => all?.map((t) => (t.id === id ? { ...t, ...change } : t)));
+
+  async function answer(id: string, question: string) {
+    try {
+      patch(id, { answer: await chatService.ask(question) });
+    } catch (err) {
+      patch(id, { error: (err as Error).message });
+    }
+  }
+
+  return {
+    turns,
+    waiting: turns.some((t) => !t.answer && !t.error),
+    ask(question: string) {
+      const turn: ChatTurn = { id: crypto.randomUUID(), question, askedAt: Date.now(), answer: null, error: null };
+      qc.setQueryData<ChatTurn[]>(keys.chat, (all) => [...(all ?? []), turn]);
+      void answer(turn.id, question);
+    },
+    retry(turn: ChatTurn) {
+      patch(turn.id, { error: null, askedAt: Date.now() });
+      void answer(turn.id, turn.question);
+    },
+    clear: () => qc.setQueryData<ChatTurn[]>(keys.chat, []),
   };
 }

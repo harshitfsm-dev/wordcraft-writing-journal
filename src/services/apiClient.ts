@@ -15,15 +15,17 @@ export interface RequestOptions {
   form?: FormData;
   /** Skip the Authorization header (login and register). */
   anonymous?: boolean;
+  /** Origin of another service that accepts the same access token. Defaults to the API. */
+  baseUrl?: string;
 }
-function buildUrl(path: string, query: RequestOptions["query"]): string {
+function buildUrl(path: string, query: RequestOptions["query"], baseUrl = API_BASE_URL): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v === undefined) continue;
     for (const item of Array.isArray(v) ? v : [v]) params.append(k, String(item));
   }
   const qs = params.toString();
-  return `${API_BASE_URL}${path}${qs ? `?${qs}` : ""}`;
+  return `${baseUrl}${path}${qs ? `?${qs}` : ""}`;
 }
 const SIGNED_OUT = "You are signed out. Please sign in again.";
 let refreshing: Promise<string | null> | null = null;
@@ -61,7 +63,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
       init.body = opts.form; // the browser sets the multipart boundary
     }
     try {
-      return await fetch(buildUrl(path, opts.query), init);
+      return await fetch(buildUrl(path, opts.query, opts.baseUrl), init);
     } catch {
       throw new ApiRequestError("Could not reach the server. Check your connection and try again.", 0);
     }
@@ -88,8 +90,10 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
 }
 async function parse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { message?: string; details?: string[] } | null;
-    throw new ApiRequestError(body?.message || `Request failed (${res.status}).`, res.status, body?.details ?? []);
+    const body = (await res.json().catch(() => null)) as { message?: string; detail?: unknown; details?: string[] } | null;
+    // The API says `message`; inkwell-gen says `detail`, which is a list for invalid input.
+    const message = body?.message || (typeof body?.detail === "string" ? body.detail : "");
+    throw new ApiRequestError(message || `Request failed (${res.status}).`, res.status, body?.details ?? []);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

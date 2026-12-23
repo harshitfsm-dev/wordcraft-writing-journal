@@ -28,7 +28,11 @@ export default defineConfig(({ command, mode }) => ({
     port: 3000,
     strictPort: true,
     // Same-origin calls to /api reach the backend without needing CORS on it.
-    proxy: { "/api": { target: loadEnv(mode, process.cwd(), "")["API_PROXY_TARGET"] || "http://localhost:8080", changeOrigin: true } },
+    proxy: {
+      // inkwell-gen (questions about posts). First, because "/api" matches it too.
+      "/api/v1": { target: loadEnv(mode, process.cwd(), "")["CHAT_PROXY_TARGET"] || "http://localhost:8000", changeOrigin: true },
+      "/api": { target: loadEnv(mode, process.cwd(), "")["API_PROXY_TARGET"] || "http://localhost:8080", changeOrigin: true },
+    },
   },
   resolve: {
     dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"],
