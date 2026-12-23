@@ -1,5 +1,5 @@
 import type { Post, PostAttachment, PostFilters, VocabularySuggestion } from "@/types";
-import { outdatedPosts, savedFeedback, suggestionCache } from "@/utils/suggestionCache";
+import { outdatedPosts, suggestionCache } from "@/utils/suggestionCache";
 import { api, fetchAll } from "./apiClient";
 export type PostInput = Pick<Post, "title" | "content" | "categoryId"> & { attachments?: Post["attachments"]; isPublished?: boolean };
 export type AnalysisStatus = "COMPLETED" | "SKIPPED_TOO_LONG" | "NOT_REQUESTED" | "FAILED";
@@ -102,8 +102,11 @@ export const postService = {
       return { post: toPost(res.post), analysisStatus, attachmentError: e instanceof Error ? e.message : "The files could not be uploaded." };
     }
   },
-  /** The API replaces the whole post on update, so the current values are read first and merged. */
-  async updatePost(id: string, patch: Partial<Post>): Promise<Post> {
+  /**
+   * The API replaces the whole post on update, so the current values are read first and merged.
+   * `fromFeedback`: the change is a correction from the feedback, so the feedback still fits the text.
+   */
+  async updatePost(id: string, patch: Partial<Post>, { fromFeedback = false }: { fromFeedback?: boolean } = {}): Promise<Post> {
     const prevRes = await api<PostResponse>(`/api/posts/${id}`);
     const prev = toPost(prevRes);
     const next = { title: patch.title ?? prev.title, content: patch.content ?? prev.content, categoryId: patch.categoryId !== undefined ? patch.categoryId : prev.categoryId, isPublished: patch.isPublished ?? prev.isPublished };
@@ -114,13 +117,12 @@ export const postService = {
       await uploadFiles(id, patch.attachments);
     }
     // The API does not record that feedback is stale, so remember it in this browser.
-    if (prev.status === "analyzed" && (next.title !== prev.title || next.content !== prev.content)) outdatedPosts.add(id);
+    if (!fromFeedback && prev.status === "analyzed" && (next.title !== prev.title || next.content !== prev.content)) outdatedPosts.add(id);
     return postService.getPostById(id);
   },
   async deletePost(id: string): Promise<void> {
     await api<void>(`/api/posts/${id}`, { method: "DELETE" });
     outdatedPosts.remove(id);
-    savedFeedback.remove(id);
     suggestionCache.remove(id);
   },
 };

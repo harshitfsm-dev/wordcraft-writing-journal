@@ -61,7 +61,6 @@ export interface WritingFeedback {
   improvedVersion: { title: string; content: string };
   vocabulary: VocabularySuggestion[];
   sentenceImprovements: SentenceImprovement[];
-  saved: boolean;
   createdAt: string;
 }
 

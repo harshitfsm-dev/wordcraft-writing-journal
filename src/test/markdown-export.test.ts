@@ -19,8 +19,7 @@ const FEEDBACK: WritingFeedback = {
   postId: "1",
   improvedVersion: { title: "A serene morning", content: "<p>The lake was <mark>serene</mark>.</p>" },
   vocabulary: [{ word: "Serene", partOfSpeech: "Adjective", meaning: "Calm and untroubled.", originalWord: "calm", exampleSentence: "The lake was serene." }],
-  sentenceImprovements: [{ original: "I was very happy.", improved: "I felt accomplished.", explanation: "A stronger verb." }],
-  saved: true, createdAt: "2026-11-01T10:00:00.000Z",
+  sentenceImprovements: [{ original: "I was very happy.", improved: "I felt accomplished.", explanation: "A stronger verb." }], createdAt: "2026-11-01T10:00:00.000Z",
 };
 
 beforeEach(() => {

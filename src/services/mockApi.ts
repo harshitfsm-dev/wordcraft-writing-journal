@@ -233,6 +233,7 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
     return done({ post: toPostResponse(p), analysisStatus: skip ? "NOT_REQUESTED" : "COMPLETED", vocabularySuggestions: suggestions });
   }
   if ((m = path.match(/^\/api\/posts\/(\d+)\/analyze$/)) && method === "POST") {
+    await new Promise((r) => setTimeout(r, 1500));
     const p = db.posts.find((x) => x.id === Number(m![1])) ?? fail(404, "Post not found.");
     const suggestions = analyze(p);
     return done({ post: toPostResponse(p), analysisStatus: "COMPLETED", vocabularySuggestions: suggestions });

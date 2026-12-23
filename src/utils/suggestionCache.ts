@@ -3,12 +3,10 @@ import type { VocabularySuggestion } from "@/types";
  * Browser-side bookkeeping the API does not provide:
  *  - vocabulary suggestions (returned once when a post is analyzed, never stored by the API)
  *  - entries edited since their last analysis
- *  - feedback the user marked as saved
  * Kept in sessionStorage / localStorage and keyed by post id.
  */
 const SUGGESTIONS = "inkwell.suggestions";
 const OUTDATED = "inkwell.outdated";
-const SAVED = "inkwell.savedFeedback";
 function read<T>(store: Storage, key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
@@ -41,4 +39,3 @@ export const suggestionCache = {
   },
 };
 export const outdatedPosts = idSet(OUTDATED);
-export const savedFeedback = idSet(SAVED);

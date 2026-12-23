@@ -212,6 +212,18 @@
   & .ProseMirror { outline: none; min-height: 420px; }
 }
 
+/* Corrections marked inside the user's own text (see src/utils/corrections.ts). */
+.fix { cursor: pointer; border-radius: 0.2rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 150ms; }
+/* On a phone the correction panel covers the bottom of the screen: scroll the sentence above it. */
+.fix { scroll-margin: 6rem 0 calc(55vh + 7rem); }
+@media (min-width: 64rem) { .fix { scroll-margin: 6rem 0; } }
+.fix:hover { background-color: var(--navy-soft); }
+.fix[data-on] { background-color: var(--gold-soft); }
+.fix-old { text-decoration: underline wavy var(--destructive) 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+/* A thin mark where a word is missing. */
+.fix-gap { display: inline-block; width: 0.35em; height: 0.35em; margin: 0 0.12em 0 0; vertical-align: -0.3em; border: solid var(--destructive); border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
+.fix-new { text-decoration: underline 2px color-mix(in srgb, var(--success) 70%, transparent); text-underline-offset: 4px; }
+
 /* Toasts: white cards like the rest of the app, with only the icon coloured by type. */
 [data-sonner-toast][data-type="success"] [data-icon] { color: var(--success); }
 [data-sonner-toast][data-type="error"] [data-icon] { color: var(--destructive); }

@@ -4,11 +4,9 @@ import type { SpeakingSession } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MISTAKE_LABELS } from "@/components/speaking/labels";
-import { copy, pronounce, stopPronouncing } from "@/utils/browserActions";
+import { copy, readAloud } from "@/utils/browserActions";
 import { markTranscript, type TranscriptPart } from "@/utils/speech";
 import { cn } from "@/lib/utils";
-
-const say = (text: string) => { stopPronouncing(); pronounce(text); };
 
 /** The transcript with its mistakes marked. Each one is a small exercise: think of the fix, then check it. */
 export function SpeechCoach({ session }: { session: SpeakingSession }) {
@@ -80,7 +78,7 @@ export function SpeechCoach({ session }: { session: SpeakingSession }) {
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 {shown
-                  ? <Button variant="outline" onClick={() => say(current.corrected)}><Volume2 /> Hear it</Button>
+                  ? <Button variant="outline" onClick={() => readAloud(current.corrected)}><Volume2 /> Hear it</Button>
                   : <Button onClick={() => setChecked((c) => new Set(c).add(at))}><Eye /> Show correction</Button>}
                 {checked.size < mistakes.length
                   ? <Button variant="ghost" onClick={() => setChecked(new Set(mistakes.keys()))}>Show all</Button>
@@ -96,7 +94,7 @@ export function SpeechCoach({ session }: { session: SpeakingSession }) {
               {f.improvedVersion.split(/\n+/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => say(f.improvedVersion)}><Volume2 /> Hear it</Button>
+              <Button variant="outline" onClick={() => readAloud(f.improvedVersion)}><Volume2 /> Hear it</Button>
               <Button variant="ghost" onClick={() => copy(f.improvedVersion, "Improved version copied")}><Copy /> Copy</Button>
             </div>
           </div>
