@@ -17,9 +17,9 @@ function EditEntry() {
   if (post.isLoading) return <Spinner />;
   if (!post.data) return <EmptyState icon={<FileX />} title="Entry not found" action={<Button asChild><Link to="/posts">Back to My Posts</Link></Button>} />;
   return (
-    <>
+    <div className="mx-auto max-w-4xl">
       <PageHeader title={post.data.status === "draft" ? "Continue your draft" : "Edit entry"} subtitle="Refine your words — every revision makes you stronger." />
       <PostEditor key={post.data.id} post={post.data} />
-    </>
+    </div>
   );
 }

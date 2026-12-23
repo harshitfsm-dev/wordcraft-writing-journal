@@ -58,31 +58,31 @@ function AskPage() {
       />
 
       {turns.length === 0 ? (
-        <div className="surface flex flex-col items-center px-6 py-14 text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-soft text-navy"><MessageCircleQuestion /></span>
-          <h2 className="text-lg font-semibold">What would you like to find?</h2>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground">
+        <div className="surface flex flex-col items-center px-6 py-16 text-center">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-navy-soft text-navy"><MessageCircleQuestion /></span>
+          <h2 className="text-xl font-bold">What would you like to find?</h2>
+          <p className="mt-2 max-w-md text-pretty text-muted-foreground">
             Answers come from your entries and the PDF and Markdown files attached to them. Only you can search your journal.
           </p>
         </div>
       ) : (
         <ol className="space-y-10" aria-label="Questions and answers">
           {turns.map((turn, i) => (
-            <li key={turn.id} ref={i === turns.length - 1 ? latest : undefined} className="scroll-mb-36 scroll-mt-20 lg:scroll-mt-8">
+            <li key={turn.id} ref={i === turns.length - 1 ? latest : undefined} className="scroll-mb-52 scroll-mt-20 lg:scroll-mb-36 lg:scroll-mt-8">
               <Turn turn={turn} canRetry={!waiting} onRetry={() => retry(turn)} />
             </li>
           ))}
         </ol>
       )}
 
-      <form className="sticky bottom-4 mt-10" onSubmit={(e: FormEvent) => { e.preventDefault(); send(); }}>
-        <div className="flex items-end gap-2 rounded-xl border bg-card p-2 shadow-lift focus-within:ring-1 focus-within:ring-ring">
+      <form className="sticky bottom-20 mt-10 lg:bottom-4" onSubmit={(e: FormEvent) => { e.preventDefault(); send(); }}>
+        <div className="flex items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-lift transition-[border-color,box-shadow] has-[textarea:focus]:picked">
           <label htmlFor="question" className="sr-only">Your question</label>
           <Textarea id="question" ref={input} rows={1} autoFocus value={question} maxLength={MAX_QUESTION_LENGTH}
             onChange={(e) => setQuestion(e.target.value)} onKeyDown={onKeyDown} aria-describedby="question-hint"
             placeholder="e.g. Which lake did I walk to?"
-            className="field-sizing-content max-h-40 min-h-10 resize-none border-0 text-base shadow-none focus-visible:ring-0 md:text-base" />
-          <Button type="submit" size="icon" variant="gold" aria-label="Ask" className="h-10 w-10" disabled={!question.trim() || waiting}><ArrowUp /></Button>
+            className="field-sizing-content max-h-40 min-h-10 resize-none border-0 px-2.5 py-2 text-base !shadow-none md:text-base" />
+          <Button type="submit" size="icon" variant="gold" aria-label="Ask" className="rounded-lg" disabled={!question.trim() || waiting}><ArrowUp /></Button>
         </div>
         <p id="question-hint" className="mt-2 bg-background/90 text-center text-xs text-muted-foreground">
           Each question is answered on its own, so include the details it needs.
@@ -95,8 +95,8 @@ function AskPage() {
 function Turn({ turn, canRetry, onRetry }: { turn: ChatTurn; canRetry: boolean; onRetry: () => void }) {
   return (
     <>
-      <h2 className="whitespace-pre-wrap break-words text-xl font-semibold">{turn.question}</h2>
-      <div className="mt-3" aria-live="polite">
+      <h2 className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-navy px-4 py-2.5 text-base font-medium tracking-normal text-navy-foreground">{turn.question}</h2>
+      <div className="mt-5" aria-live="polite">
         {turn.answer ? <AnswerView answer={turn.answer} />
           : turn.error ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -118,7 +118,7 @@ function Waiting({ since }: { since: number }) {
   }, [slow, since]);
   return (
     <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gold" />
+      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-navy" />
       {slow ? "Still working. The first question after a quiet spell can take up to a minute." : "Reading your entries…"}
     </p>
   );
@@ -127,11 +127,11 @@ function Waiting({ since }: { since: number }) {
 function AnswerView({ answer }: { answer: Answer }) {
   return (
     <>
-      <p className="whitespace-pre-wrap break-words leading-relaxed">
+      <p className="whitespace-pre-wrap break-words text-lg leading-relaxed">
         {parseAnswer(answer).map((part, i) =>
           part.kind === "citation" ? (
             <Link key={i} to="/posts/$id" params={{ id: part.postId }} aria-label={`Source ${part.number}: ${answer.sources[part.number - 1]?.title}`}
-              className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-gold-soft px-1 align-text-top text-xs font-semibold text-navy hover:bg-gold">
+              className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-navy-soft px-1 align-text-top text-xs font-bold text-navy hover:bg-navy hover:text-navy-foreground">
               {part.number}
             </Link>
           ) : part.bold ? <strong key={i}>{part.text}</strong> : part.text,
@@ -150,10 +150,10 @@ function AnswerView({ answer }: { answer: Answer }) {
 
 function SourceCard({ source, number }: { source: AnswerSource; number: number }) {
   return (
-    <Link to="/posts/$id" params={{ id: source.postId }} className="surface flex gap-3 p-4 transition-shadow hover:shadow-lift">
-      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded bg-gold-soft px-1 text-xs font-semibold text-navy">{number}</span>
+    <Link to="/posts/$id" params={{ id: source.postId }} className="surface surface-link flex gap-3 p-4">
+      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-navy-soft px-1 text-xs font-bold text-navy">{number}</span>
       <span className="min-w-0">
-        <span className="flex items-center gap-1.5 font-medium text-navy"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate">{source.title}</span></span>
+        <span className="flex items-center gap-1.5 font-semibold text-foreground"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate">{source.title}</span></span>
         {source.fileName && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{source.fileName}</span></span>}
         {source.excerpt && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{source.excerpt}</span>}
       </span>

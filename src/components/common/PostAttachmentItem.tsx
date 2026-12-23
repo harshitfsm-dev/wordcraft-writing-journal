@@ -7,11 +7,11 @@ export function PostAttachmentItem({ attachment, onRemove }: { attachment: PostA
   const image = isImageAttachment(attachment);
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-sm border bg-card">
+    <article className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <a href={attachment.dataUrl} download={attachment.name} aria-label={`Download ${attachment.name}`} className="block">
         {image ? (
           <div className="aspect-[4/3] bg-muted p-2">
-            <img src={attachment.dataUrl} alt={attachment.name} className="h-full w-full object-contain" />
+            <img src={attachment.dataUrl} alt={attachment.name} className="h-full w-full rounded-sm object-contain" />
           </div>
         ) : (
           <div className="flex aspect-[4/3] items-center justify-center bg-muted text-muted-foreground">
@@ -21,7 +21,7 @@ export function PostAttachmentItem({ attachment, onRemove }: { attachment: PostA
       </a>
       <div className="flex items-start gap-2 p-3">
         <div className="min-w-0 flex-1">
-          <a href={attachment.dataUrl} download={attachment.name} title={attachment.name} className="block truncate text-sm font-medium text-navy hover:underline">
+          <a href={attachment.dataUrl} download={attachment.name} title={attachment.name} className="block truncate text-sm font-semibold text-foreground hover:underline">
             {attachment.name}
           </a>
           <p className="mt-1 text-xs text-muted-foreground">{formatAttachmentSize(attachment.size)} · {image ? "Image" : "File"}</p>

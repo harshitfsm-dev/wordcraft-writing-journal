@@ -177,20 +177,20 @@ function SpeakingPracticePage() {
     return (
       <div className="mx-auto max-w-2xl">
         <div className="surface overflow-hidden">
-          <div className="bg-navy px-8 py-7">
-            <p className="text-sm font-medium text-gold">Your topic</p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold !text-navy-foreground">{chosenTopic?.topic}</h2>
+          <div className="on-navy px-6 py-7 sm:px-8">
+            <p className="text-sm font-medium text-sidebar-foreground">Your topic</p>
+            <h2 className="mt-2 text-2xl font-bold !text-navy-foreground">{chosenTopic?.topic}</h2>
             {!!chosenTopic?.hints.length && (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {chosenTopic.hints.map((h) => <li key={h} className="rounded-full bg-navy-2 px-3 py-1 text-xs text-navy-foreground">{h}</li>)}
               </ul>
             )}
           </div>
-          <div className="flex flex-col items-center px-8 py-12 text-center">
+          <div className="flex flex-col items-center px-6 py-12 text-center sm:px-8">
             {stage.kind === "countdown" && (
               <>
                 <p className="text-sm text-muted-foreground">Get ready…</p>
-                <p key={stage.n} className="mt-2 font-serif text-8xl font-semibold text-navy animate-in zoom-in-50 fade-in duration-500">{stage.n}</p>
+                <p key={stage.n} className="mt-2 text-8xl font-extrabold tabular-nums text-navy animate-in zoom-in-50 fade-in duration-500">{stage.n}</p>
               </>
             )}
             {stage.kind === "recording" && (
@@ -198,9 +198,9 @@ function SpeakingPracticePage() {
                 <div className="flex items-center gap-2 text-sm font-medium text-destructive">
                   <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-destructive" /> Recording
                 </div>
-                <p className="mt-3 font-mono text-7xl font-semibold tabular-nums text-navy" aria-live="off">{clock(remaining)}</p>
+                <p className="mt-3 text-7xl font-extrabold tracking-tight tabular-nums" aria-live="off">{clock(remaining)}</p>
                 <div className="mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-secondary">
-                  <div className="h-full bg-gold transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
+                  <div className="h-full bg-navy transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
                 </div>
                 <MicMeter level={recorder.level} />
                 <Button className="mt-8" variant="outline" onClick={() => void finish()}><Square className="fill-current" /> Finish early</Button>
@@ -208,15 +208,15 @@ function SpeakingPracticePage() {
             )}
             {stage.kind === "uploading" && (
               <>
-                <Loader2 className="h-10 w-10 animate-spin text-gold" />
-                <p className="mt-4 text-lg font-semibold">{now - stage.since < 8000 ? "Transcribing your speech…" : "Analyzing your speaking…"}</p>
+                <Loader2 className="h-10 w-10 animate-spin text-navy" />
+                <p className="mt-4 text-xl font-bold">{now - stage.since < 8000 ? "Transcribing your speech…" : "Analyzing your speaking…"}</p>
                 <p className="mt-1 text-sm text-muted-foreground">This can take up to a minute for a long answer. Please keep this page open.</p>
               </>
             )}
             {stage.kind === "failed" && (
               <>
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary"><MicOff className="h-6 w-6 text-muted-foreground" /></span>
-                <p className="mt-4 text-lg font-semibold">{stage.title}</p>
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary"><MicOff className="h-6 w-6 text-muted-foreground" /></span>
+                <p className="mt-4 text-xl font-bold">{stage.title}</p>
                 <p className="mt-1 max-w-md text-sm text-muted-foreground">{stage.message}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2">
                   {stage.canRetryUpload && recording.current && (
@@ -244,7 +244,7 @@ function SpeakingPracticePage() {
 
       <div className="space-y-6">
         <section className="surface space-y-5 p-6">
-          <h2 className="text-lg font-semibold">1. Choose a topic</h2>
+          <h2 className="text-xl font-bold">1. Choose a topic</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <p className="text-sm font-medium">Category</p>
@@ -278,23 +278,23 @@ function SpeakingPracticePage() {
                 placeholder="e.g. Impact of the T20 format on cricket" />
             </div>
           ) : topic ? (
-            <div className="rounded-xl border-l-4 border-gold bg-gold-soft/50 p-5">
-              <p className="font-serif text-xl font-semibold text-navy">{topic.topic}</p>
+            <div className="picked rounded-xl border p-5">
+              <p className="text-xl font-bold">{topic.topic}</p>
               {topic.hints.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
-                  {topic.hints.map((h) => <li key={h} className="flex gap-2"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{h}</li>)}
+                  {topic.hints.map((h) => <li key={h} className="flex gap-2"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-navy" />{h}</li>)}
                 </ul>
               )}
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border-strong p-5 text-center text-sm text-muted-foreground">
               Generate a topic, or write your own.
             </p>
           )}
 
           <div className="flex flex-wrap gap-2">
             {!custom && (
-              <Button variant="gold" onClick={() => void generate()} disabled={generating}>
+              <Button variant={chosenTopic ? "outline" : "gold"} onClick={() => void generate()} disabled={generating}>
                 {generating ? <Loader2 className="animate-spin" /> : <Sparkles />} {topic ? "Generate another" : "Generate topic"}
               </Button>
             )}
@@ -305,7 +305,7 @@ function SpeakingPracticePage() {
         </section>
 
         <section className="surface space-y-4 p-6">
-          <h2 className="text-lg font-semibold">2. Set the timer</h2>
+          <h2 className="text-xl font-bold">2. Set the timer</h2>
           <Segmented value={duration} onChange={setDuration} options={DURATIONS} />
           <p className="text-sm text-muted-foreground">Recording stops by itself when time runs out. You can also finish early.</p>
         </section>
@@ -320,7 +320,7 @@ function SpeakingPracticePage() {
             </p>
           ) : (
             <>
-              <Button size="lg" variant="gold" className="h-12 px-8 text-base" disabled={!chosenTopic} onClick={() => void begin()}>
+              <Button size="lg" variant={chosenTopic ? "gold" : "secondary"} className="px-8" disabled={!chosenTopic} onClick={() => void begin()}>
                 <Mic /> Start speaking
               </Button>
               <p className="text-xs text-muted-foreground">
@@ -339,11 +339,11 @@ function Segmented<T extends string | number>({ value, onChange, options }: {
   value: T; onChange: (v: T) => void; options: { value: T; label: string; title?: string }[];
 }) {
   return (
-    <div role="radiogroup" className="inline-flex rounded-lg bg-muted p-1">
+    <div role="radiogroup" className="inline-flex h-11 rounded-lg bg-muted p-1">
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} title={o.title} onClick={() => onChange(o.value)}
-          className={cn("rounded-md px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
-            value === o.value && "bg-background text-foreground shadow")}>
+          className={cn("rounded-sm px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground",
+            value === o.value && "bg-card text-foreground shadow-soft")}>
           {o.label}
         </button>
       ))}
@@ -357,7 +357,7 @@ function MicMeter({ level }: { level: number }) {
   return (
     <div className="mt-6 flex h-8 items-end gap-1" aria-label="Microphone level">
       {Array.from({ length: bars }, (_, i) => (
-        <span key={i} className={cn("w-2 rounded-sm transition-colors duration-75", level * bars > i ? "bg-gold" : "bg-secondary")}
+        <span key={i} className={cn("w-2 rounded-sm transition-colors duration-75", level * bars > i ? "bg-navy" : "bg-border")}
           style={{ height: `${30 + i * 7}%` }} />
       ))}
     </div>

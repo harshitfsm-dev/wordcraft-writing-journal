@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCategoryMutations } from "@/hooks/useData";
 import { cn } from "@/lib/utils";
 
-const CATEGORY_COLORS = ["#D9A62E", "#3B6EA8", "#3E9B74", "#C2554D", "#8A6BBE", "#2F8F9D", "#D97B2E", "#101B35"];
+const CATEGORY_COLORS = ["#D9A62E", "#3B6EA8", "#3E9B74", "#C2554D", "#8A6BBE", "#2F8F9D", "#D97B2E", "#0C0A80"];
 
 export function CategoryFormDialog({
   open, onOpenChange, category, onSaved, type = "WRITING",
@@ -65,7 +65,7 @@ export function CategoryFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="cat-name">Category name</Label>
               <Input id="cat-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={speaking ? "e.g. Cricket" : "e.g. Travel"} />
-              {error && <p className="text-xs text-destructive">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="cat-desc">Description <span className="text-subtle">(optional)</span></Label>
@@ -76,11 +76,11 @@ export function CategoryFormDialog({
               <Label>Color</Label>
               <div className="flex flex-wrap items-center gap-2">
                 {CATEGORY_COLORS.map((c) => (
-                  <button type="button" key={c} aria-label={`Color ${c}`} onClick={() => setColor(c)}
-                    className={cn("h-8 w-8 rounded-full ring-offset-2 transition", color === c && "ring-2 ring-navy")}
+                  <button type="button" key={c} aria-pressed={color === c} aria-label={`Color ${c}`} onClick={() => setColor(c)}
+                    className={cn("h-9 w-9 rounded-full ring-offset-2 ring-offset-card transition", color === c && "ring-2 ring-foreground")}
                     style={{ backgroundColor: c }} />
                 ))}
-                <label className="relative h-8 w-8 cursor-pointer overflow-hidden rounded-full border" title="Custom color">
+                <label className="relative h-9 w-9 cursor-pointer overflow-hidden rounded-full border" title="Custom color">
                   <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="absolute -inset-2 h-12 w-12 cursor-pointer" />
                 </label>
               </div>

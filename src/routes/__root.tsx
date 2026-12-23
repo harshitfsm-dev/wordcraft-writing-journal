@@ -19,9 +19,9 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="font-serif text-7xl font-semibold text-gold">404</p>
-        <h1 className="mt-4 text-xl font-semibold">This page is a blank sheet</h1>
-        <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist or has been moved.</p>
+        <p className="text-8xl font-extrabold tracking-tighter text-navy">404</p>
+        <h1 className="mt-4 text-2xl font-bold">This page is a blank sheet</h1>
+        <p className="mt-2 text-muted-foreground">The page you're looking for doesn't exist or has been moved.</p>
         <Button asChild variant="gold" className="mt-6">
           <Link to="/">Go home</Link>
         </Button>
@@ -37,10 +37,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something went wrong. You can try refreshing or head back home.</p>
+        <h1 className="text-2xl font-bold">This page didn't load</h1>
+        <p className="mt-2 text-muted-foreground">Something went wrong. You can try refreshing or head back home.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Button onClick={() => { router.invalidate(); reset(); }}>Try again</Button>
+          <Button variant="gold" onClick={() => { router.invalidate(); reset(); }}>Try again</Button>
           <Button variant="outline" asChild><a href="/">Go home</a></Button>
         </div>
       </div>
@@ -53,6 +53,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#0c0a80" },
       { title: "Inkwell — Writing Journal & Coach" },
       { name: "description", content: "Journal daily and get writing feedback, vocabulary and better sentences." },
       { property: "og:title", content: "Inkwell — Writing Journal & Coach" },
@@ -63,7 +64,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Schibsted+Grotesk:wght@400..800&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
@@ -95,7 +96,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Outlet />
-        <Toaster position="top-right" richColors />
+        <Toaster position="top-right" />
       </AuthProvider>
     </QueryClientProvider>
   );

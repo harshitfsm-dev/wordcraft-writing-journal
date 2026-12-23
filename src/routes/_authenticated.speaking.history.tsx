@@ -52,13 +52,13 @@ function SpeakingHistoryPage() {
       {sessions.isLoading ? <Spinner /> : rows.length === 0 ? (
         <EmptyState icon={<Mic />} title={category ? "No sessions in this category" : "No speaking sessions yet"}
           text="Pick a topic, speak for a minute or two, and your feedback will show up here."
-          action={<Button variant="gold" asChild><Link to="/speaking"><Mic /> Start practising</Link></Button>} />
+          action={<Button asChild><Link to="/speaking"><Mic /> Start practising</Link></Button>} />
       ) : (
         <ul className="surface divide-y overflow-hidden">
           {rows.map((s) => (
-            <li key={s.id} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-secondary/50">
-              <Link to="/speaking/$id" params={{ id: s.id }} className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-navy">{s.topic}</p>
+            <li key={s.id} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-navy-soft/50 sm:px-6">
+              <Link to="/speaking/$id" params={{ id: s.id }} className="min-w-0 flex-1 rounded-sm">
+                <p className="truncate font-bold">{s.topic}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>{formatDate(s.createdAt)}</span>
                   {s.category && (
@@ -72,7 +72,7 @@ function SpeakingHistoryPage() {
                 </p>
               </Link>
               <Score s={s} />
-              <Button size="icon" variant="ghost" aria-label="Delete session" className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+              <Button size="icon" variant="ghost" aria-label="Delete session" className="transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:not-focus-visible:not-group-hover:opacity-0"
                 onClick={() => setDeleting(s)}><Trash2 className="text-destructive" /></Button>
             </li>
           ))}
@@ -106,8 +106,8 @@ function Score({ s }: { s: SpeakingSessionSummary }) {
   }
   return (
     <span className="text-right">
-      <span className="block font-serif text-2xl font-semibold text-navy">{s.overallScore.toFixed(1)}</span>
-      <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">out of 10</span>
+      <span className="block text-2xl font-bold">{s.overallScore.toFixed(1)}</span>
+      <span className="block text-xs text-muted-foreground">out of 10</span>
     </span>
   );
 }

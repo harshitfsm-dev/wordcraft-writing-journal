@@ -9,3 +9,11 @@
 - Query keys live in `src/hooks/useData.ts`; each mutation invalidates only the roots it can change (category changes include posts and feedback because deletion cascades) — avoids refetching unrelated data.
 - Shared browser actions (`copy`, `pronounce`) live in `src/utils/browserActions.ts` and single-entry export in `src/utils/exportActions.ts` — one implementation per action.
 - Post attachments are uploaded to the API as multipart files (`PostAttachment.file` marks one not yet uploaded) and rendered by one shared attachment item, keeping create, edit, and detail views consistent.
+
+## Theme
+- 60/30/10 rule: near-white page and white cards (60%), deep navy sidebar, phone header and bottom bar (30%), yellow accent (10%). All values are tokens in `src/styles.css`; components use the token classes (`bg-navy`, `text-muted-foreground`, …), never fixed colours. There is no dark theme.
+- Yellow (`gold` in class names) is for the one main action on a screen (`<Button variant="gold">`), the glow of a selected item or focused field (`picked`), and highlighted words. It always carries black text, and is never text on white. If a page has a second candidate, such as an empty state under a header button, use the default navy or `outline` button there.
+- Put `on-navy` on any navy area: it sets the background, white text and a yellow focus ring that shows up on navy. Cards use `surface`, plus `surface-link` when the whole card is clickable.
+- Type: Schibsted Grotesk for the interface; Newsreader (`font-serif`, `prose-ink`) only for the user's own writing and example sentences.
+- Text must meet WCAG AA contrast. Focus rings come from one rule in `styles.css`, so don't remove outlines in components.
+- On phones `BottomNav` covers the bottom 4rem (hidden in the editor), so anything sticky at the bottom needs `bottom-20 lg:bottom-4`.

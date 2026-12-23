@@ -10,11 +10,17 @@ import { cn } from "@/lib/utils";
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold text-gold-foreground">
-        <Feather className="h-5 w-5" />
-      </span>
-      <span className={cn("font-serif text-xl font-semibold tracking-tight", light ? "text-navy-foreground" : "text-navy")}>Inkwell</span>
+      <LogoMark light={light} />
+      <span className={cn("text-xl font-bold tracking-tight", light ? "text-navy-foreground" : "text-foreground")}>Inkwell</span>
     </div>
+  );
+}
+
+export function LogoMark({ light = false }: { light?: boolean }) {
+  return (
+    <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gold", light ? "bg-navy-2" : "bg-navy")}>
+      <Feather className="h-5 w-5" />
+    </span>
   );
 }
 
@@ -22,19 +28,19 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-3xl font-semibold">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-      <Loader2 className="h-5 w-5 animate-spin text-gold" />
-      {label && <span className="text-sm">{label}</span>}
+    <div role="status" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-muted-foreground">
+      <Loader2 className="h-8 w-8 animate-spin text-navy" />
+      {label ? <span className="text-sm font-medium">{label}</span> : <span className="sr-only">Loading</span>}
     </div>
   );
 }
@@ -42,9 +48,9 @@ export function Spinner({ label }: { label?: string }) {
 export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="surface flex flex-col items-center px-6 py-16 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-soft text-navy">{icon}</div>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {text && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>}
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-navy-soft text-navy">{icon}</div>
+      <h2 className="text-xl font-bold">{title}</h2>
+      {text && <p className="mt-2 max-w-sm text-pretty text-muted-foreground">{text}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -52,7 +58,7 @@ export function EmptyState({ icon, title, text, action }: { icon: ReactNode; tit
 
 export function CategoryBadge({ category }: { category?: Category | null | undefined }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium text-navy">
+    <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs font-medium text-foreground">
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category?.color ?? "var(--subtle)" }} />
       {category?.name ?? "Uncategorized"}
     </span>
@@ -60,9 +66,9 @@ export function CategoryBadge({ category }: { category?: Category | null | undef
 }
 
 export function StatusBadge({ status, outdated }: { status: "draft" | "analyzed"; outdated?: boolean }) {
-  if (status === "draft") return <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Draft</span>;
+  if (status === "draft") return <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">Draft</span>;
   return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", outdated ? "bg-secondary text-muted-foreground line-through" : "bg-gold-soft text-navy")}>
+    <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", outdated ? "bg-secondary text-muted-foreground line-through" : "bg-navy-soft text-navy")}>
       Analyzed
     </span>
   );

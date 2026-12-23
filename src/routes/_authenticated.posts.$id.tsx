@@ -44,7 +44,7 @@ function PostDetail() {
         <CategoryBadge category={category} />
         <StatusBadge status={p.status} outdated={p.feedbackOutdated} />
       </div>
-      <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl">{p.title}</h1>
+      <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">{p.title}</h1>
       <p className="mt-4 text-sm text-muted-foreground">
         Created {formatDate(p.createdAt)} · Updated {formatDate(p.updatedAt)} · {words} words · {readingTime(words)}
       </p>
@@ -52,7 +52,7 @@ function PostDetail() {
       <div className="prose-ink" dangerouslySetInnerHTML={{ __html: p.content || "<p><em>This entry is empty.</em></p>" }} />
       {!!p.attachments?.length && (
         <section className="mt-10 border-t border-border pt-6">
-          <h2 className="mb-4 font-sans text-xl font-semibold text-navy">Attachments</h2>
+          <h2 className="mb-4 text-xl font-bold">Attachments</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {p.attachments.map((attachment) => <PostAttachmentItem key={attachment.id} attachment={attachment} />)}
           </div>

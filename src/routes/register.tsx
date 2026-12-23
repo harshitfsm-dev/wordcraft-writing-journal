@@ -62,27 +62,27 @@ function RegisterPage() {
   const field = (key: keyof typeof form, label: string, type = "text", ph = "") => (
     <div className="space-y-1.5">
       <Label htmlFor={key}>{label}</Label>
-      <Input id={key} type={type} placeholder={ph} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className="h-11 bg-card" />
-      {errors[key] && <p className="text-xs text-destructive">{errors[key]}</p>}
+      <Input id={key} type={type} placeholder={ph} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      {errors[key] && <p className="text-sm text-destructive">{errors[key]}</p>}
     </div>
   );
 
   return (
     <AuthShell>
-      <h1 className="text-3xl font-semibold">Create your account</h1>
+      <h1 className="text-3xl font-bold">Create your account</h1>
       <p className="mt-2 text-muted-foreground">Start a journal that gives your writing feedback</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {field("name", "Full name", "text", "Jane Austen")}
         {field("email", "Email", "email", "you@example.com")}
         {field("password", "Password", "password", "At least 8 characters")}
         {field("confirm", "Confirm password", "password", "Repeat your password")}
-        {errors["form"] && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{errors["form"]}</p>}
+        {errors["form"] && <p className="rounded-lg bg-destructive/8 px-3.5 py-2.5 text-sm font-medium text-destructive">{errors["form"]}</p>}
         <Button type="submit" variant="gold" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />} Create account
         </Button>
       </form>
       <p className="mt-8 text-center text-sm text-muted-foreground">
-        Already have an account? <Link to="/login" className="font-semibold text-navy hover:underline">Sign in</Link>
+        Already have an account? <Link to="/login" className="font-semibold text-navy underline-offset-4 hover:underline">Sign in</Link>
       </p>
     </AuthShell>
   );

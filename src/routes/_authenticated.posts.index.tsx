@@ -70,11 +70,11 @@ function PostsPage() {
           <Button variant="gold" asChild><Link to="/new"><PenLine /> Write New Entry</Link></Button>
         </>} />
 
-      <div className="surface mb-6 space-y-3 p-4">
+      <div className="surface mb-8 space-y-3 p-4 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or content…" className="pl-9" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or content…" className="pl-10" />
           </div>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger className="md:w-52"><SelectValue /></SelectTrigger>
@@ -95,9 +95,11 @@ function PostsPage() {
           </Select>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Input type="date" aria-label="Start date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Input type="date" aria-label="Start date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-w-0 flex-1 px-2.5 text-sm sm:w-40 sm:flex-none sm:px-3.5" />
           <span className="text-muted-foreground">to</span>
-          <Input type="date" aria-label="End date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+          <Input type="date" aria-label="End date" value={to} onChange={(e) => setTo(e.target.value)} className="min-w-0 flex-1 px-2.5 text-sm sm:w-40 sm:flex-none sm:px-3.5" />
+          </div>
           <Button size="sm" variant="secondary" onClick={() => preset("7")}>Last 7 Days</Button>
           <Button size="sm" variant="secondary" onClick={() => preset("30")}>Last 30 Days</Button>
           <Button size="sm" variant="secondary" onClick={() => preset("month")}>This Month</Button>
@@ -105,16 +107,16 @@ function PostsPage() {
         </div>
       </div>
 
-      <p className="mb-3 text-sm text-muted-foreground">{list.length} {list.length === 1 ? "entry" : "entries"}</p>
+      <p className="mb-3 text-sm font-medium text-muted-foreground">{list.length} {list.length === 1 ? "entry" : "entries"}</p>
 
       {list.length === 0 ? (
         <EmptyState icon={<FileText />} title={posts.data?.length ? "No entries match your filters" : "No entries yet."}
           text={posts.data?.length ? "Try a different search or clear your filters." : "Your next great thought starts here."}
-          action={posts.data?.length ? <Button variant="outline" onClick={clear}>Clear Filters</Button> : <Button variant="gold" asChild><Link to="/new">Write New Entry</Link></Button>} />
+          action={posts.data?.length ? <Button variant="outline" onClick={clear}>Clear Filters</Button> : <Button asChild><Link to="/new">Write New Entry</Link></Button>} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
           {list.slice(0, limit).map((p) => (
-            <article key={p.id} className="surface group flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+            <article key={p.id} className="surface surface-link flex flex-col p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <CategoryBadge category={p.categoryId ? catMap.get(p.categoryId) : null} />
@@ -130,18 +132,18 @@ function PostsPage() {
                     )}
                     <DropdownMenuItem onClick={() => void downloadEntryMarkdown(p, catMap.get(p.categoryId ?? "") ?? null)}><FileDown /> Download Markdown</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive" onClick={() => setDeleting(p)}><Trash2 /> Delete</DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleting(p)}><Trash2 /> Delete</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-              <Link to="/posts/$id" params={{ id: p.id }} className="mt-3 flex-1">
-                <h3 className="font-serif text-xl font-semibold group-hover:text-navy-2">{p.title}</h3>
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{excerpt(p.content, 180) || "No content yet."}</p>
+              <Link to="/posts/$id" params={{ id: p.id }} className="mt-3 flex-1 rounded-sm">
+                <h3 className="text-xl font-bold">{p.title}</h3>
+                <p className="mt-2 line-clamp-2 text-muted-foreground">{excerpt(p.content, 180) || "No content yet."}</p>
               </Link>
-              <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 <span>Created {formatDate(p.createdAt)}</span>
                 <span>Updated {formatDate(p.updatedAt)}</span>
-                <span className="ml-auto font-medium text-navy">{countWords(p.content)} words</span>
+                <span className="font-semibold text-foreground sm:ml-auto">{countWords(p.content)} words</span>
               </div>
             </article>
           ))}

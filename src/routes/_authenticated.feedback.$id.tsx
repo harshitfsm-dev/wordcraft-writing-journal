@@ -49,22 +49,22 @@ function FeedbackPage() {
             onClick={async () => { await m.saveFeedback.mutateAsync(id); toast.success("Feedback saved to your library"); }}>
             <BookmarkCheck /> {f.saved ? "Feedback Saved" : "Save Feedback"}
           </Button>
-          <Button variant="gold" asChild><Link to="/new"><PenLine /> Create Another Entry</Link></Button>
+          <Button variant={p.feedbackOutdated ? "outline" : "gold"} asChild><Link to="/new"><PenLine /> Create Another Entry</Link></Button>
         </div>
       </div>
 
-      <header className="relative overflow-hidden rounded-2xl bg-navy px-8 py-12 sm:px-12">
-        <p className="text-sm font-medium text-gold">Writing feedback</p>
-        <h1 className="mt-3 font-serif text-4xl font-semibold !text-navy-foreground sm:text-5xl">Your writing, improved.</h1>
+      <header className="on-navy rounded-3xl px-6 py-10 sm:px-12 sm:py-12">
+        <p className="text-sm font-medium text-sidebar-foreground">Writing feedback</p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight !text-navy-foreground sm:text-5xl">Your writing, improved.</h1>
         <p className="mt-3 max-w-xl text-sidebar-foreground">Explore new ways to express your thoughts and become a stronger writer.</p>
-        <div className="mt-6 flex flex-wrap gap-6 text-sm text-navy-foreground">
-          <span><b className="text-2xl text-gold">{f.vocabulary.length}</b> new words</span>
-          <span><b className="text-2xl text-gold">{f.sentenceImprovements.length}</b> sentence upgrades</span>
+        <div className="mt-8 flex flex-wrap gap-8 text-sm text-sidebar-foreground">
+          <span><b className="mr-1 text-3xl text-navy-foreground">{f.vocabulary.length}</b> new words</span>
+          <span><b className="mr-1 text-3xl text-navy-foreground">{f.sentenceImprovements.length}</b> sentence upgrades</span>
         </div>
       </header>
 
       {p.feedbackOutdated && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-gold-soft/50 p-4 text-sm text-navy">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gold-soft p-4 text-sm font-medium text-gold-foreground">
           <span>This feedback is outdated — you edited the entry after it was analyzed.</span>
           <Button size="sm" variant="gold" disabled={m.analyze.isPending}
             onClick={async () => { await m.analyze.mutateAsync(id); toast.success("Fresh feedback is ready"); }}>
@@ -93,13 +93,13 @@ function FeedbackPage() {
             {view === "improved" ? (
               <>
                 {f.improvedVersion.title !== p.title && <p className="mb-1 text-sm text-muted-foreground line-through">{p.title}</p>}
-                <h2 className="mb-6 font-serif text-3xl font-semibold">{f.improvedVersion.title}</h2>
+                <h2 className="mb-6 text-3xl font-bold tracking-tight">{f.improvedVersion.title}</h2>
                 <div className="prose-ink" dangerouslySetInnerHTML={{ __html: f.improvedVersion.content }} />
                 <p className="mt-6 text-xs text-muted-foreground"><span className="mark-gold">Highlighted</span> words are upgrades to your original text.</p>
               </>
             ) : (
               <>
-                <h2 className="mb-6 font-serif text-3xl font-semibold">{p.title}</h2>
+                <h2 className="mb-6 text-3xl font-bold tracking-tight">{p.title}</h2>
                 <div className="prose-ink" dangerouslySetInnerHTML={{ __html: p.content }} />
               </>
             )}

@@ -24,9 +24,9 @@ function NewEntry() {
     ? { title: fb.improvedVersion.title, content: fb.improvedVersion.content.replace(/<\/?mark>/g, ""), categoryId: src?.categoryId ?? null }
     : undefined;
   return (
-    <>
+    <div className="mx-auto max-w-4xl">
       <PageHeader title="Create a new entry" subtitle="Put your thoughts into words. We'll help you make them better." />
       <PostEditor key={from ?? "blank"} initial={initial} />
-    </>
+    </div>
   );
 }
