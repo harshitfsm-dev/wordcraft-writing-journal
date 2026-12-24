@@ -181,6 +181,11 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
   if (path === "/api/auth/login" && method === "POST") return { accessToken: mockToken(String(json?.["email"] ?? "maya@example.com")), tokenType: "Bearer", expiresIn: 3600 } as T;
   if (path === "/api/auth/register" && method === "POST") return { id: 1, name: String(json?.["name"] ?? ""), email: String(json?.["email"] ?? "") } as T;
   if (path === "/api/auth/logout") return undefined as T;
+  if (path === "/api/auth/forgot-password" && method === "POST") return undefined as T;
+  if (path === "/api/auth/reset-password" && method === "POST") {
+    if (String(json?.["token"] ?? "") === "expired") return fail(400, "This reset link is invalid or has expired. Ask for a new one.");
+    return undefined as T;
+  }
 
   // Categories
   if (path === "/api/categories" && method === "GET") {
