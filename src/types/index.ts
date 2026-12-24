@@ -71,6 +71,8 @@ export interface SavedWord {
   meaning: string;
   originalWord: string;
   examples: string[];
+  /** The user's own note, such as where they met the word. */
+  note: string | null;
   sourcePostId: string | null;
   savedAt: string;
 }

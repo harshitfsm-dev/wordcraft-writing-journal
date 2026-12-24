@@ -54,6 +54,9 @@ export function useVocabMutations() {
   return {
     save: useMutation({ mutationFn: ({ v, postId }: { v: VocabularySuggestion; postId: string | null }) => vocabularyService.save(v, postId), onSuccess: inv }),
     remove: useMutation({ mutationFn: (word: string) => vocabularyService.remove(word), onSuccess: inv }),
+    add: useMutation({ mutationFn: ({ word, note }: { word: string; note: string }) => vocabularyService.add(word, note), onSuccess: inv }),
+    regenerate: useMutation({ mutationFn: (id: string) => vocabularyService.regenerate(id), onSuccess: inv }),
+    removeById: useMutation({ mutationFn: (id: string) => vocabularyService.removeById(id), onSuccess: inv }),
   };
 }
 

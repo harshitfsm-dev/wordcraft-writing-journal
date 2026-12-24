@@ -37,6 +37,12 @@ const THESAURUS: Record<string, string> = {
   nice: "delightful", very: "remarkably", walked: "strolled", said: "remarked", looked: "gazed", beautiful: "breathtaking",
   calm: "serene", quiet: "tranquil", tired: "weary", cold: "frigid", old: "ancient", fast: "swift",
 };
+const mockSentences = (w: string, salt = 0) => [
+  `She chose the word "${w}" with care in her letter.`,
+  `It took me a week to use ${w} naturally in conversation.`,
+  `The teacher wrote ${w} on the board and asked for examples.`,
+  `Reading it aloud, ${w} sounded exactly right.`,
+].slice(salt % 2, (salt % 2) + 3);
 const MEANINGS: Record<string, string> = {
   excellent: "Extremely good; of outstanding quality.", dreadful: "Causing great suffering or fear; very bad.",
   enormous: "Very large in size or quantity.", minuscule: "Extremely small; tiny.", elated: "Very happy and excited.",
@@ -69,7 +75,11 @@ function seed(): Db {
   ];
   const db: Db = { nextId: 100, posts, categories: cats, vocabulary: [] };
   analyze(db.posts[0]!);
-  db.vocabulary.push({ id: 1, word: "serene", meaning: MEANINGS["serene"]!, description: null, sentences: ["The lake was serene at dawn."], sourcePostId: 1, createdAt: daysAgo(1) });
+  db.vocabulary.push(
+    { id: 1, word: "serene", meaning: MEANINGS["serene"]!, description: null, sentences: ["The lake was serene at dawn, without a single ripple.", "Her serene smile calmed everyone in the waiting room.", "We spent a serene afternoon reading under the old oak tree."], sourcePostId: 1, createdAt: daysAgo(1) },
+    { id: 2, word: "meticulous", meaning: "Very careful and paying close attention to every small detail.", description: "Heard it in a podcast about watchmakers.", sentences: ["He kept meticulous notes of every experiment.", "The repair needed meticulous work with tiny tools.", "She is meticulous about checking her sources before she writes."], sourcePostId: null, createdAt: daysAgo(3) },
+    { id: 3, word: "resilient", meaning: "Able to recover quickly after something difficult happens.", description: null, sentences: ["Children are often more resilient than we expect.", "The town proved resilient after the flood.", "A resilient habit survives the busy weeks too."], sourcePostId: 3, createdAt: daysAgo(8) },
+  );
   return db;
 }
 
@@ -269,8 +279,17 @@ export async function mockRequest<T>(path: string, opts: RequestOptions = {}): P
   if (path === "/api/vocabulary" && method === "POST") {
     const word = String(json?.["word"] ?? "").trim();
     if (db.vocabulary.some((v) => v.word.toLowerCase() === word.toLowerCase())) fail(409, "That word is already saved.");
-    const v: MockWord = { id: db.nextId++, word, meaning: MEANINGS[word.toLowerCase()] ?? "A word saved from your writing.", description: null, sentences: [`She chose the word "${word}" with care.`], sourcePostId: (json?.["sourcePostId"] as number) ?? null, createdAt: now() };
+    if (/^x+$/i.test(word)) fail(422, "No meaning found for that word.");
+    await new Promise((r) => setTimeout(r, 800));
+    const v: MockWord = { id: db.nextId++, word, meaning: MEANINGS[word.toLowerCase()] ?? "A word saved from your writing.", description: (json?.["description"] as string | undefined) ?? null, sentences: mockSentences(word), sourcePostId: (json?.["sourcePostId"] as number) ?? null, createdAt: now() };
     db.vocabulary.push(v);
+    return done(v);
+  }
+  if ((m = path.match(/^\/api\/vocabulary\/(\d+)\/regenerate$/)) && method === "POST") {
+    const v = db.vocabulary.find((x) => x.id === Number(m![1]));
+    if (!v) fail(404, "Word not found.");
+    await new Promise((r) => setTimeout(r, 800));
+    v!.sentences = mockSentences(v!.word, v!.sentences.length);
     return done(v);
   }
   if ((m = path.match(/^\/api\/vocabulary\/(\d+)$/)) && method === "DELETE") {
