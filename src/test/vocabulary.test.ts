@@ -9,7 +9,7 @@ describe("saved vocabulary", () => {
   it("lists words with their API-written sentences", async () => {
     stubApi({ "GET /api/vocabulary": page([elated]) });
     const list = await vocabularyService.getSaved();
-    expect(list).toEqual([{ id: "7", word: "Elated", meaning: "Very happy.", partOfSpeech: "", originalWord: "", examples: elated.sentences, sourcePostId: "4", savedAt: "2026-11-01T10:00:00" }]);
+    expect(list).toEqual([{ id: "7", word: "Elated", meaning: "Very happy.", partOfSpeech: "", originalWord: "", examples: elated.sentences, note: null, sourcePostId: "4", savedAt: "2026-11-01T10:00:00" }]);
   });
   it("sends the word and its source post when saving, since the API generates the rest", async () => {
     const { calls } = stubApi({ "POST /api/vocabulary": { status: 201, body: elated } });
@@ -30,5 +30,27 @@ describe("saved vocabulary", () => {
     const { calls } = stubApi({ "GET /api/vocabulary": page([elated]), "DELETE /api/vocabulary/7": { status: 204 } });
     await vocabularyService.remove("ELATED");
     expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("DELETE /api/vocabulary/7");
+  });
+  it("adds a word by hand with an optional note, and explains a duplicate or unknown word", async () => {
+    const { calls } = stubApi({ "POST /api/vocabulary": { status: 201, body: { ...elated, sourcePostId: null, description: "From a podcast" } } });
+    const added = await vocabularyService.add("  Elated ", "  From a podcast ");
+    expect(calls[0]?.body).toEqual({ word: "Elated", description: "From a podcast" });
+    expect(added).toMatchObject({ note: "From a podcast", sourcePostId: null });
+    const { calls: noNote } = stubApi({ "POST /api/vocabulary": { status: 201, body: elated } });
+    await vocabularyService.add("Elated", "   ");
+    expect(noNote[0]?.body).toEqual({ word: "Elated" });
+    stubApi({ "POST /api/vocabulary": { status: 409, body: { message: "exists" } } });
+    await expect(vocabularyService.add("Elated", "")).rejects.toThrow('"Elated" is already in your vocabulary.');
+    stubApi({ "POST /api/vocabulary": { status: 422, body: { message: "no meaning" } } });
+    await expect(vocabularyService.add("Xqzt", "")).rejects.toThrow(/couldn't find a meaning for "Xqzt"/);
+  });
+  it("regenerates examples and removes a word by its id", async () => {
+    const { calls } = stubApi({
+      "POST /api/vocabulary/7/regenerate": { ...elated, sentences: ["New one."] },
+      "DELETE /api/vocabulary/7": { status: 204 },
+    });
+    expect((await vocabularyService.regenerate("7")).examples).toEqual(["New one."]);
+    await vocabularyService.removeById("7");
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(["POST /api/vocabulary/7/regenerate", "DELETE /api/vocabulary/7"]);
   });
 });
