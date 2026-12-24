@@ -95,8 +95,10 @@ async function parse<T>(res: Response): Promise<T> {
     const message = body?.message || (typeof body?.detail === "string" ? body.detail : "");
     throw new ApiRequestError(message || `Request failed (${res.status}).`, res.status, body?.details ?? []);
   }
+  // 204, and 202 or 200 with an empty body, carry nothing to parse.
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 export interface Page<T> {
   content: T[];

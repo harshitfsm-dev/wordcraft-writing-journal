@@ -11,6 +11,19 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); session.clear()
 afterEach(() => vi.unstubAllGlobals());
 describe("auth", () => {
   const tokens = (sub = "42", email = "a@b.co") => ({ accessToken: fakeToken(sub, email), tokenType: "Bearer", expiresIn: 900 });
+  it("asks for a reset link without a token and accepts an empty 202", async () => {
+    const { calls } = stubApi({ "POST /api/auth/forgot-password": { status: 202, body: undefined } });
+    await expect(authService.requestPasswordReset("  a@b.co ")).resolves.toBeUndefined();
+    expect(calls[0]?.body).toEqual({ email: "a@b.co" });
+    expect(calls[0]?.headers["Authorization"]).toBeUndefined();
+  });
+  it("sends the reset token with the new password and surfaces an expired link", async () => {
+    const { calls } = stubApi({ "POST /api/auth/reset-password": { status: 204 } });
+    await authService.resetPassword("tok", "new-pass-1");
+    expect(calls[0]?.body).toEqual({ token: "tok", password: "new-pass-1" });
+    stubApi({ "POST /api/auth/reset-password": { status: 400, body: { message: "This reset link is invalid or has expired. Ask for a new one." } } });
+    await expect(authService.resetPassword("old", "new-pass-1")).rejects.toMatchObject({ status: 400 });
+  });
   it("signs in, sending cookies, and keeps the profile", async () => {
     const { fetchMock } = stubApi({ "POST /api/auth/login": tokens() });
     const user = await authService.login("A@b.co", "password1");

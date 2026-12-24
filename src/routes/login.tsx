@@ -62,9 +62,9 @@ function LoginPage() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <button type="button" className="text-xs font-medium text-navy underline-offset-4 hover:underline" onClick={() => toast.info("Password reset is not available yet.")}>
+            <Link to="/forgot-password" search={email ? { email } : {}} className="text-xs font-medium text-navy underline-offset-4 hover:underline">
               Forgot password?
-            </button>
+            </Link>
           </div>
           <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
         </div>

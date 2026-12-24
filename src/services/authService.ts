@@ -25,6 +25,14 @@ export const authService = {
     session.rememberName(created.email, created.name);
     return authService.login(email, password, true);
   },
+  /** Asks for a reset link by email. The API answers the same whether or not the email has an account. */
+  async requestPasswordReset(email: string): Promise<void> {
+    await api<void>("/api/auth/forgot-password", { method: "POST", json: { email: email.trim() }, anonymous: true });
+  },
+  /** Sets a new password from the token in a reset link. Signs the account out everywhere. */
+  async resetPassword(token: string, password: string): Promise<void> {
+    await api<void>("/api/auth/reset-password", { method: "POST", json: { token, password }, anonymous: true });
+  },
   /** Ends the session on the server (revokes the refresh token and clears the cookie), then forgets it here. */
   async logout() {
     try {
